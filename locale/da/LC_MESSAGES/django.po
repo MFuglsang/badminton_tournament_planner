@@ -128,6 +128,10 @@ msgstr "Double"
 msgid "Mixed doubles"
 msgstr "Mixeddouble"
 
+#: tournaments/models.py:240
+msgid "Free doubles"
+msgstr "Fri double"
+
 #: players/models.py:80
 msgid "Pair type"
 msgstr "Partype"

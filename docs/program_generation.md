@@ -31,7 +31,7 @@ Programme generation is divided into two independent steps:
 ### `Division` (`tournaments/models.py`)
 | Field | Type | Meaning |
 |------|------|---------|
-| `discipline` | CharField | `single`, `double`, or `mixed` |
+| `discipline` | CharField | `single`, `double`, `mixed`, or `free_double` |
 | `tournament_type` | CharField | `group` (pure round-robin), `playoff` (groups + playoff), `tree` (single elimination) |
 | `group_count` | IntegerField | Number of groups (playoff only) |
 | `advance_count` | IntegerField | Number advancing from each group (playoff only) |
@@ -204,7 +204,7 @@ Schedule page (/tournaments/<pk>/schedule/)
 - **Placeholder matches in the schedule:** Match times for bracket finals are estimated from the feeder matches' scheduled end times. When actual results are known, the matches will in practice start at a different time than planned. There is currently no automatic re-scheduling after results are entered.
 - **`_SLOT_MINUTES = 5`:** Match durations not divisible by 5 are rounded up. This is acceptable in practice because real matches vary in duration.
 - **Solver timeout:** For very large tournaments (100+ matches), `FEASIBLE` (not `OPTIMAL`) may be returned within the time limit. The solution is still valid but not necessarily optimal.
-- **Mixed-discipline duration:** `double_match_duration` is used as the fallback for both `double` and `mixed` disciplines. Mixed doubles therefore use the doubles duration.
+- **Mixed-discipline duration:** `double_match_duration` is used as the fallback for `double`, `mixed` and `free_double` disciplines. Mixed and free doubles therefore use the doubles duration.
 
 ---
 

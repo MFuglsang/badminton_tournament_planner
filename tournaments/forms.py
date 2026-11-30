@@ -272,7 +272,12 @@ class DivisionPairsForm(forms.Form):
             **kwargs: Keyword arguments passed to ``Form``.
         """
         super().__init__(*args, **kwargs)
-        if division and division.discipline == 'mixed':
+        if division and division.discipline == 'free_double':
+            # Free doubles: any pair (same-gender or mixed) is allowed
+            qs = Team.objects.filter(
+                player2__isnull=False
+            ).select_related('player1', 'player2').order_by('name')
+        elif division and division.discipline == 'mixed':
             # Mixed: one player of each gender
             qs = Team.objects.filter(
                 player2__isnull=False
