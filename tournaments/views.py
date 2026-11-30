@@ -1570,12 +1570,17 @@ def tournament_run(request, pk):
     division_data = []
     for division in divisions:
         # Standings
+        placement_standings = []
         if division.tournament_type == 'group':
             standings = compute_standings(division)
             group_standings = []
-        elif division.tournament_type == 'playoff':
+        elif division.tournament_type in ('playoff', 'placement'):
             standings = []
             group_standings = compute_group_standings(division)
+            if division.tournament_type == 'placement':
+                placement_standings = [
+                    (g, rows) for g, rows in compute_group_standings(division, phase='placement') if rows
+                ]
         else:
             standings = []
             group_standings = []
@@ -1585,7 +1590,7 @@ def tournament_run(request, pk):
             s, ru = _team_status(row['team'], playing_pks, resting)
             row['status'] = s
             row['rest_until'] = ru
-        for _gnum, g_rows in group_standings:
+        for _gnum, g_rows in group_standings + placement_standings:
             for row in g_rows:
                 s, ru = _team_status(row['team'], playing_pks, resting)
                 row['status'] = s
@@ -1613,6 +1618,7 @@ def tournament_run(request, pk):
             'division': division,
             'standings': standings,
             'group_standings': group_standings,
+            'placement_standings': placement_standings,
             'bracket_data': bracket_data,
             'seeds_dict': _seeds_dict_for_division(division, seed_lookup),
             'matches': all_matches,

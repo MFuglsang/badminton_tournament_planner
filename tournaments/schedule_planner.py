@@ -144,6 +144,10 @@ def _schedule_greedy(tournament, matches, days):
 
     player_free = {}        # player_pk → datetime
     entrant_free = {}       # (division, source group, source position) → datetime
+    # Possible-player reservations from unresolved placement matches: pk → {div_id: end}.
+    # Kept apart from player_free because placeholders for different positions in the
+    # same division can never involve the same player, so they may run in parallel.
+    placement_free = {}
     group_player_pks = {}
     bracket_slot_end = {}   # (div_id, round, slot) → datetime
     playoff_group_end = {}  # (div_id, day_pk) → datetime
@@ -199,7 +203,13 @@ def _schedule_greedy(tournament, matches, days):
             }
             earliest = max(
                 (
-                    player_free.get(pk, priority_floor - break_td) + break_td
+                    max(
+                        [player_free.get(pk, priority_floor - break_td)]
+                        + [
+                            end for div_id, end in placement_free.get(pk, {}).items()
+                            if div_id != match.division_id
+                        ]
+                    ) + break_td
                     for pk in possible_player_pks
                 ),
                 default=priority_floor,
@@ -235,7 +245,10 @@ def _schedule_greedy(tournament, matches, days):
             ]
             if player_pks:
                 earliest = max(
-                    player_free.get(pk, priority_floor - break_td) + break_td
+                    max(
+                        [player_free.get(pk, priority_floor - break_td)]
+                        + list(placement_free.get(pk, {}).values())
+                    ) + break_td
                     for pk in player_pks
                 )
             else:
@@ -287,7 +300,8 @@ def _schedule_greedy(tournament, matches, days):
                 player_free[pk] = end_time
         elif phase == 'placement':
             for pk in possible_player_pks:
-                player_free[pk] = end_time
+                reserved = placement_free.setdefault(pk, {})
+                reserved[match.division_id] = max(reserved.get(match.division_id, end_time), end_time)
             for key in entrant_keys:
                 entrant_free[key] = end_time
 

@@ -544,6 +544,42 @@ class PlacementTournamentTest(TestCase):
             group_end + datetime.timedelta(minutes=self.tournament.player_break_time),
         )
 
+    def test_placement_matches_for_different_positions_run_in_parallel(self):
+        self._groups([3, 3, 3])
+        make_day(self.tournament, date=datetime.date(2026, 6, 1), courts=3)
+        matches = generate_schedule(self.division)
+        for match_number, match in enumerate(matches, start=1):
+            match.match_number = match_number
+            match.save(update_fields=['match_number'])
+
+        generate_time_schedule(self.tournament)
+
+        first_round = Match.objects.filter(
+            division=self.division, phase='placement', match_round=min(
+                m.match_round for m in matches if m.phase == 'placement'
+            ),
+        )
+        self.assertEqual(first_round.count(), 3)
+        self.assertEqual(len({m.scheduled_time for m in first_round}), 1)
+
+    def test_run_page_shows_standings_tab_for_placement_division(self):
+        self._groups([2, 2])
+        matches = generate_schedule(self.division)
+        for match_number, match in enumerate(matches, start=1):
+            match.match_number = match_number
+            match.save(update_fields=['match_number'])
+        user = make_user('runner')
+        self.tournament.owner = user
+        self.tournament.save(update_fields=['owner'])
+        client = Client()
+        client.force_login(user)
+
+        response = client.get(reverse('tournament_run', args=[self.tournament.pk]))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'data-tab="standings"')
+        self.assertContains(response, 'class="group-label"')
+
     def test_unresolved_placement_reserves_possible_players_across_divisions(self):
         groups = self._groups([2, 2])
         self.tournament.player_break_time = 15
