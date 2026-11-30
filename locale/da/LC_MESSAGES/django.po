@@ -1439,6 +1439,26 @@ msgstr "Næste kampe"
 msgid "Upcoming matches"
 msgstr "Kommende kampe"
 
+#: tournaments/templates/tournaments/bigscreen.html
+msgid "Latest results"
+msgstr "Seneste resultater"
+
+#: tournaments/templates/tournaments/bigscreen.html
+msgid "Now playing"
+msgstr "Spilles nu"
+
+#: tournaments/templates/tournaments/bigscreen.html
+msgid "Started"
+msgstr "Startet"
+
+#: tournaments/templates/tournaments/bigscreen.html
+msgid "No results yet"
+msgstr "Ingen resultater endnu"
+
+#: tournaments/models.py
+msgid "Completed at"
+msgstr "Afsluttet"
+
 #: tournaments/templates/tournaments/bigscreen.html:259
 msgid "No upcoming matches"
 msgstr "Ingen kommende kampe"

@@ -932,6 +932,10 @@ def match_record_result(request, pk):
         if form.is_valid():
             m = form.save(commit=False)
             m.status = form.cleaned_data['status']
+            if m.status == 'completed':
+                m.completed_at = m.completed_at or timezone.now()
+            else:
+                m.completed_at = None
             m.save()
             match.refresh_from_db()
             if match.status == 'completed':
@@ -1064,6 +1068,7 @@ def match_walkover(request, pk):
             match.winner = form.cleaned_data['winner']
             match.score = _walkover_score(match)
             match.status = 'completed'
+            match.completed_at = timezone.now()
             match.walkover = True
             match.save()
             set_player_rest(match)
@@ -1536,7 +1541,7 @@ def division_medals_reset(request, pk):
 
 @login_required
 def tournament_bigscreen(request, pk):
-    """Storskærmsvisning – viser de 5 næste ikke-startede kampe."""
+    """Storskærmsvisning – skifter mellem næste kampe, seneste resultater og kampe der spilles nu."""
     tournament = get_object_or_404(Tournament, pk=pk, owner=request.user)
     matches = list(
         Match.objects
@@ -1545,13 +1550,44 @@ def tournament_bigscreen(request, pk):
         .select_related('division', 'team1', 'team2')
         .order_by('scheduled_time', 'court')
     )[:5]
+    recent_results = list(
+        Match.objects
+        .filter(
+            division__tournament=tournament, status='completed',
+            team1__isnull=False, team2__isnull=False,
+        )
+        .select_related('division', 'team1', 'team2', 'winner')
+        .order_by(F('completed_at').desc(nulls_last=True), '-scheduled_time', '-pk')
+    )[:5]
     seed_lookup = _build_seed_lookup(tournament)
     _apply_seed_labels(matches, seed_lookup)
+    _apply_seed_labels(recent_results, seed_lookup)
+
+    live_matches = list(
+        Match.objects
+        .filter(division__tournament=tournament, status='in_progress', team1__isnull=False, team2__isnull=False)
+        .select_related('division', 'team1', 'team2')
+    )
+    # Natural court order (1, 2, 10) with court-less matches last
+    live_matches.sort(key=lambda m: (
+        not (m.court or '').isdigit(),
+        int(m.court) if (m.court or '').isdigit() else 0,
+        m.court or '',
+        m.started_at or timezone.now(),
+    ))
+    _apply_seed_labels(live_matches, seed_lookup)
+    # At most 5 matches per page, spread evenly (6 matches -> 3 + 3)
+    page_count = -(-len(live_matches) // 5)
+    page_size = -(-len(live_matches) // page_count) if page_count else 0
+    live_pages = [live_matches[i:i + page_size] for i in range(0, len(live_matches), page_size)] if page_size else []
+
     playing_pks, resting = get_busy_info()
     apply_status_to_matches(matches, playing_pks, resting)
     return render(request, 'tournaments/bigscreen.html', {
         'tournament': tournament,
         'matches': matches,
+        'recent_results': recent_results,
+        'live_pages': live_pages,
     })
 
 

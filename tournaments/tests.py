@@ -1629,6 +1629,53 @@ class BigscreenViewTest(TestCase):
         response = self.client.get(reverse('tournament_bigscreen', args=[self.tournament.pk]))
         self.assertEqual(len(response.context['matches']), 0)
 
+    def test_bigscreen_shows_five_latest_results_newest_first(self):
+        from django.utils import timezone
+        now = timezone.now()
+        for i in range(6):
+            Match.objects.create(
+                division=self.division, team1=self.t1, team2=self.t2, winner=self.t1,
+                status='completed', score='21-10, 21-10', match_number=i + 1,
+                completed_at=now + datetime.timedelta(minutes=i),
+            )
+        # Bye/walkover without a real opponent must not be listed
+        Match.objects.create(
+            division=self.division, team1=self.t1, team2=None, winner=self.t1,
+            status='completed', walkover=True, completed_at=now + datetime.timedelta(hours=1),
+        )
+        response = self.client.get(reverse('tournament_bigscreen', args=[self.tournament.pk]))
+        results = response.context['recent_results']
+        self.assertEqual([m.match_number for m in results], [6, 5, 4, 3, 2])
+
+    def test_match_result_sets_completed_at(self):
+        match = Match.objects.create(
+            division=self.division, team1=self.t1, team2=self.t2, status='in_progress',
+        )
+        self.client.post(
+            reverse('match_record_result', args=[match.pk]),
+            {'score': '21-10, 21-10', 'winner': self.t1.pk, 'status': 'completed'},
+        )
+        match.refresh_from_db()
+        self.assertEqual(match.status, 'completed')
+        self.assertIsNotNone(match.completed_at)
+
+    def test_bigscreen_live_matches_paged_evenly_in_court_order(self):
+        from django.utils import timezone
+        for court in ['10', '2', '1', '6', '4', '3']:
+            Match.objects.create(
+                division=self.division, team1=self.t1, team2=self.t2,
+                status='in_progress', court=court, started_at=timezone.now(),
+            )
+        # Pending/completed matches are not "playing now"
+        Match.objects.create(division=self.division, team1=self.t1, team2=self.t2, status='pending', court='9')
+        response = self.client.get(reverse('tournament_bigscreen', args=[self.tournament.pk]))
+        pages = response.context['live_pages']
+        self.assertEqual([[m.court for m in page] for page in pages], [['1', '2', '3'], ['4', '6', '10']])
+
+    def test_bigscreen_no_live_pages_when_nothing_in_progress(self):
+        response = self.client.get(reverse('tournament_bigscreen', args=[self.tournament.pk]))
+        self.assertEqual(response.context['live_pages'], [])
+
     def test_bigscreen_404_for_nonexistent(self):
         response = self.client.get(reverse('tournament_bigscreen', args=[9999]))
         self.assertEqual(response.status_code, 404)
