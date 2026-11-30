@@ -237,6 +237,7 @@ class Division(models.Model):
         ('single', _("Singles")),
         ('double', _("Doubles")),
         ('mixed', _("Mixed doubles")),
+        ('free_double', _("Free doubles")),
     ]
     TOURNAMENT_TYPE_CHOICES = [
         ('group', _("Group (round-robin)")),
@@ -247,7 +248,7 @@ class Division(models.Model):
     tournament = models.ForeignKey(Tournament, on_delete=models.CASCADE, related_name='divisions')
     name = models.CharField(max_length=100, verbose_name=_("Division name"))
     discipline = models.CharField(
-        max_length=10, choices=DISCIPLINE_CHOICES, default='single',
+        max_length=15, choices=DISCIPLINE_CHOICES, default='single',
         verbose_name=_("Discipline")
     )
     tournament_type = models.CharField(

@@ -785,6 +785,33 @@ class TournamentViewTest(TestCase):
         # t1 and t2 are replaced
         self.assertNotIn(self.t1, self.division.teams.all())
 
+    def test_free_double_accepts_same_gender_and_mixed_pairs(self):
+        def pair(n1, g1, n2, g2):
+            p1 = Player.objects.create(name=n1, age=20, division="A", owner=self.user, gender=g1)
+            p2 = Player.objects.create(name=n2, age=20, division="A", owner=self.user, gender=g2)
+            return Team.objects.create(player1=p1, player2=p2)
+
+        hd = pair("FM1", 'M', "FM2", 'M')
+        dd = pair("FF1", 'F', "FF2", 'F')
+        mx = pair("FX1", 'M', "FX2", 'F')
+        free_div = Division.objects.create(
+            tournament=self.tournament, name="Fri double", discipline='free_double'
+        )
+        response = self.client.post(
+            reverse("division_update_teams", args=[free_div.pk]),
+            {'pairs': [hd.pk, dd.pk, mx.pk]},
+        )
+        self.assertRedirects(response, reverse("tournament_detail", args=[self.tournament.pk]))
+        self.assertEqual(set(free_div.teams.all()), {hd, dd, mx})
+
+        # Regular doubles and mixed divisions stay restricted
+        double_div = Division.objects.create(tournament=self.tournament, name="D", discipline='double')
+        mixed_div = Division.objects.create(tournament=self.tournament, name="MX", discipline='mixed')
+        self.client.post(reverse("division_update_teams", args=[double_div.pk]), {'pairs': [mx.pk]})
+        self.client.post(reverse("division_update_teams", args=[mixed_div.pk]), {'pairs': [hd.pk]})
+        self.assertEqual(double_div.teams.count(), 0)
+        self.assertEqual(mixed_div.teams.count(), 0)
+
     def test_division_update_teams_clear_all(self):
         response = self.client.post(
             reverse("division_update_teams", args=[self.division.pk]),
