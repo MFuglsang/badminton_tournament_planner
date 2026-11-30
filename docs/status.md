@@ -138,7 +138,7 @@ Both methods respect:
 ### UI features
 - **Schedule spinner**: Loading overlay with rotating ring during OR-Tools calculation
 - **Court numbers**: Not shown in the UI (removed from all templates) but still used internally by scheduling
-- **Big-screen view** (`/tournaments/<pk>/bigscreen/`): Shows the next 5 matches with status badges and live rest countdown (JS)
+- **Big-screen view** (`/tournaments/<pk>/bigscreen/`): Rotates every minute between the next 5 matches (status badges, live rest countdown), the 5 latest results (ordered by `Match.completed_at`) and matches in progress (paged, max 5 per page, 15s per page when paged). Views without content are skipped; page reloads every 60s
 - **Printouts**: Match programme (print-friendly, per division), score sheets (one page per match), player programme (per player without courts)
 - **Score sheet**: The oval for the winner name has been removed; the umpire marks it manually
 - **Menu item**: The nav bar uses `Pairs` (previously `Teams`)
