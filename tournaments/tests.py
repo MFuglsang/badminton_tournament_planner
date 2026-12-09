@@ -1,4 +1,5 @@
 import datetime
+import json
 from django.test import TestCase, Client
 from django.urls import reverse
 from django.contrib.auth import get_user_model
@@ -1756,6 +1757,152 @@ class DivisionScoresheetViewTest(TestCase):
     def test_division_scoresheet_404_for_nonexistent(self):
         response = self.client.get(reverse('division_scoresheet', args=[9999]))
         self.assertEqual(response.status_code, 404)
+
+
+# ---------------------------------------------------------------------------
+# Self-reporting of results through the QR code link
+# ---------------------------------------------------------------------------
+
+class SelfReportTest(TestCase):
+    def setUp(self):
+        self.client = Client()
+        self.user = make_user(username='selfreportclub')
+        self.tournament = make_tournament(owner=self.user)
+        self.tournament.allow_self_report = True
+        self.tournament.save()
+        self.division = make_division(tournament=self.tournament)
+        self.t1 = make_team(r1=1, r2=2)
+        self.t2 = make_team(r1=3, r2=4)
+        self.division.teams.add(self.t1, self.t2)
+        self.match = Match.objects.create(
+            division=self.division, team1=self.t1, team2=self.t2, match_number=1,
+        )
+        self.url = reverse('match_self_report', args=[self.match.uuid])
+
+    def _post(self, **fields):
+        data = {'s1_1': '21', 's1_2': '15', 's2_1': '21', 's2_2': '18'}
+        data.update(fields)
+        return self.client.post(self.url, data)
+
+    def test_open_page_is_public_and_shows_both_teams(self):
+        response = self.client.get(self.url)
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, self.t1.player1.name)
+        self.assertContains(response, self.t2.player1.name)
+        self.assertContains(response, 'name="s1_1"')
+
+    def test_unknown_uuid_returns_404(self):
+        response = self.client.get(reverse('match_self_report', args=['00000000-0000-4000-8000-000000000000']))
+        self.assertEqual(response.status_code, 404)
+
+    def test_disabled_tournament_returns_404_and_ignores_posts(self):
+        self.tournament.allow_self_report = False
+        self.tournament.save()
+
+        self.assertEqual(self.client.get(self.url).status_code, 404)
+        self.assertEqual(self._post().status_code, 404)
+        self.match.refresh_from_db()
+        self.assertEqual(self.match.status, 'pending')
+
+    def test_valid_result_completes_match_and_derives_winner(self):
+        response = self._post()
+
+        self.assertRedirects(response, self.url, fetch_redirect_response=False)
+        self.match.refresh_from_db()
+        self.assertEqual(self.match.status, 'completed')
+        self.assertEqual(self.match.score, '21-15, 21-18')
+        self.assertEqual(self.match.winner, self.t1)
+        self.assertIsNotNone(self.match.completed_at)
+
+    def test_three_set_result_with_team2_winning(self):
+        self._post(s1_1='21', s1_2='19', s2_1='15', s2_2='21', s3_1='18', s3_2='21')
+
+        self.match.refresh_from_db()
+        self.assertEqual(self.match.score, '21-19, 15-21, 18-21')
+        self.assertEqual(self.match.winner, self.t2)
+
+    def test_reported_result_is_locked_for_further_reports(self):
+        self._post()
+        response = self._post(s1_1='5', s1_2='21', s2_1='5', s2_2='21')
+
+        self.assertEqual(response.status_code, 200)
+        self.match.refresh_from_db()
+        self.assertEqual(self.match.score, '21-15, 21-18')
+        self.assertEqual(self.match.winner, self.t1)
+        self.assertNotContains(self.client.get(self.url), 'name="s1_1"')
+
+    def test_invalid_scores_are_rejected_and_keep_entered_values(self):
+        response = self._post(s1_1='21', s1_2='20')
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'value="20"')
+        self.match.refresh_from_db()
+        self.assertEqual(self.match.status, 'pending')
+        self.assertIsNone(self.match.winner)
+
+    def test_empty_and_half_filled_submissions_are_rejected(self):
+        self._post(s1_1='', s1_2='', s2_1='', s2_2='')
+        self._post(s2_2='')
+
+        self.match.refresh_from_db()
+        self.assertEqual(self.match.status, 'pending')
+
+    def test_non_numeric_input_is_rejected(self):
+        self._post(s1_1='abc')
+
+        self.match.refresh_from_db()
+        self.assertEqual(self.match.status, 'pending')
+
+    def test_match_without_participants_cannot_be_reported(self):
+        self.match.team2 = None
+        self.match.save()
+
+        self.assertNotContains(self.client.get(self.url), 'name="s1_1"')
+        self._post()
+        self.match.refresh_from_db()
+        self.assertEqual(self.match.status, 'pending')
+
+    def test_timed_match_takes_one_final_score(self):
+        self.tournament.scoring_model = 'timed'
+        self.tournament.save()
+
+        self._post(s1_1='17', s1_2='21')
+
+        self.match.refresh_from_db()
+        self.assertEqual(self.match.score, '17-21')
+        self.assertEqual(self.match.winner, self.t2)
+        self.assertEqual(self.match.status, 'completed')
+
+    def test_report_advances_bracket_like_organiser_entry(self):
+        division = make_division(tournament=self.tournament, name='Tree', tournament_type='tree')
+        teams = [make_team(r1=10 + i * 2, r2=11 + i * 2) for i in range(4)]
+        division.teams.set(teams)
+        generate_schedule(division)
+        first = Match.objects.filter(division=division, match_round=1).exclude(team1=None).exclude(team2=None).first()
+
+        response = self.client.post(
+            reverse('match_self_report', args=[first.uuid]),
+            {'s1_1': '21', 's1_2': '10', 's2_1': '21', 's2_2': '10'},
+        )
+
+        self.assertEqual(response.status_code, 302)
+        final = Match.objects.get(division=division, match_round=2)
+        self.assertIn(first.team1, (final.team1, final.team2))
+
+    def test_scoresheet_shows_qr_only_when_enabled(self):
+        self.client.force_login(self.user)
+        url = reverse('tournament_scoresheet', args=[self.tournament.pk])
+
+        self.assertContains(self.client.get(url), 'data:image/svg+xml;charset')
+        self.tournament.allow_self_report = False
+        self.tournament.save()
+        self.assertNotContains(self.client.get(url), 'data:image/svg+xml;charset')
+
+    def test_tournament_export_includes_self_report_flag(self):
+        self.client.force_login(self.user)
+        response = self.client.get(reverse('tournament_export', args=[self.tournament.pk]))
+
+        self.assertTrue(json.loads(response.content)['tournament']['allow_self_report'])
 
 
 # ---------------------------------------------------------------------------

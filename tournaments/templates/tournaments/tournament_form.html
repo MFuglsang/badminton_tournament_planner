@@ -191,6 +191,19 @@
         </p>
     </div>
 
+    <div class="card">
+        <h2 style="margin-top:0; font-size:1.05rem; color:#16692c;">{% trans "Result reporting" %}</h2>
+        <div class="form-group">
+            <label for="{{ form.allow_self_report.id_for_label }}" style="display:flex; gap:0.5rem; align-items:center; font-weight:600;">
+                {{ form.allow_self_report }} {{ form.allow_self_report.label }}
+            </label>
+            <p style="font-size:0.85rem; color:#64748b; margin:0.35rem 0 0;">
+                {% trans "Players can report a match result by scanning the QR code on the score sheet. Once a result is reported, only you can change it. Anyone with the printed QR code can report a result, so only enable this for relaxed tournaments." %}
+            </p>
+            {% if form.allow_self_report.errors %}<ul class="errorlist">{% for e in form.allow_self_report.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+        </div>
+    </div>
+
     <div class="btn-group">
         <button type="submit" class="btn btn-primary">
             {% if tournament %}{% trans "Save changes" %}{% else %}{% trans "Create tournament" %}{% endif %}

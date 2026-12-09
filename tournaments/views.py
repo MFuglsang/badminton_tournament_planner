@@ -1,12 +1,14 @@
 import json
 from datetime import datetime, timedelta
 
+import segno
 from django.db import transaction
 from django.db.models import F, Max, Q
 from django.shortcuts import render, get_object_or_404, redirect
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.http import HttpResponse, JsonResponse
+from django.urls import reverse
 from django.utils import timezone
 from django.utils.translation import gettext as _
 from django.views.decorators.http import require_POST
@@ -219,6 +221,7 @@ def tournament_export(request, pk):
             "double_match_duration": tournament.double_match_duration,
             "player_break_time": tournament.player_break_time,
             "schedule_locked": tournament.schedule_locked,
+            "allow_self_report": tournament.allow_self_report,
             "days": [
                 {
                     "day_number": d.day_number,
@@ -378,6 +381,7 @@ def _do_tournament_import(request, data):
         double_match_duration=td['double_match_duration'],
         player_break_time=td['player_break_time'],
         schedule_locked=td.get('schedule_locked', False),
+        allow_self_report=td.get('allow_self_report', False),
     )
 
     # Opret TournamentDay fra eksporteret days-liste eller legacy court_count/start_time
@@ -938,13 +942,7 @@ def match_record_result(request, pk):
                 m.completed_at = None
             m.save()
             match.refresh_from_db()
-            if match.status == 'completed':
-                set_player_rest(match)
-            advance_bracket(match)
-            if match.division.tournament_type == 'playoff' and match.phase == 'group':
-                fill_playoff_bracket_from_group(match.division, match.group_number)
-            elif match.division.tournament_type == 'placement' and match.phase == 'group':
-                resolve_placement_phase(match.division)
+            finalize_match_result(match)
             messages.success(request, _("Result saved."))
             if popup_mode:
                 return HttpResponse(status=204)
@@ -959,6 +957,24 @@ def match_record_result(request, pk):
         'next_url': next_url,
         'popup_mode': popup_mode,
     })
+
+
+def finalize_match_result(match):
+    """Run the follow-up updates after a match result has been saved.
+
+    Sets player rest time for completed matches and advances brackets,
+    playoff fills and placement groups.
+
+    Args:
+        match: Saved Match instance.
+    """
+    if match.status == 'completed':
+        set_player_rest(match)
+    advance_bracket(match)
+    if match.division.tournament_type == 'playoff' and match.phase == 'group':
+        fill_playoff_bracket_from_group(match.division, match.group_number)
+    elif match.division.tournament_type == 'placement' and match.phase == 'group':
+        resolve_placement_phase(match.division)
 
 
 def _walkover_score(match):
@@ -1071,12 +1087,7 @@ def match_walkover(request, pk):
             match.completed_at = timezone.now()
             match.walkover = True
             match.save()
-            set_player_rest(match)
-            advance_bracket(match)
-            if match.division.tournament_type == 'playoff' and match.phase == 'group':
-                fill_playoff_bracket_from_group(match.division, match.group_number)
-            elif match.division.tournament_type == 'placement' and match.phase == 'group':
-                resolve_placement_phase(match.division)
+            finalize_match_result(match)
             messages.success(request, _("Walk-over recorded – %(winner)s wins.") % {'winner': match.winner})
             if next_url:
                 return redirect(next_url)
@@ -1126,6 +1137,17 @@ def match_bracket_override(request, pk):
     })
 
 
+def _attach_self_report_qr(request, tournament, matches):
+    """Return matches as a list, each with a ``qr_uri`` SVG data URI when self-reporting is on."""
+    matches = list(matches)
+    if not tournament.allow_self_report:
+        return matches
+    for match in matches:
+        url = request.build_absolute_uri(reverse('match_self_report', args=[match.uuid]))
+        match.qr_uri = segno.make(url, error='m').svg_data_uri(scale=4, border=1)
+    return matches
+
+
 @login_required
 def tournament_scoresheet(request, pk):
     """Render tournament-wide printable score sheets.
@@ -1148,7 +1170,7 @@ def tournament_scoresheet(request, pk):
     )
     return render(request, 'tournaments/scoresheet.html', {
         'tournament': tournament,
-        'matches': matches,
+        'matches': _attach_self_report_qr(request, tournament, matches),
         'title_suffix': None,
     })
 
@@ -1406,7 +1428,7 @@ def division_scoresheet(request, pk):
     )
     return render(request, 'tournaments/scoresheet.html', {
         'tournament': division.tournament,
-        'matches': matches,
+        'matches': _attach_self_report_qr(request, division.tournament, matches),
         'title_suffix': division.name,
     })
 

@@ -4,17 +4,23 @@ Read-only public views — no login required.
 Lets anonymous visitors select a club and tournament and view the
 schedule and standings without any ability to edit data.
 """
-from django.shortcuts import render, get_object_or_404
+from django.shortcuts import render, get_object_or_404, redirect
+from django.contrib import messages
 from django.contrib.auth import get_user_model
+from django.db import transaction
 from django.utils import timezone, translation
+from django.utils.translation import gettext as _
+from django.views.decorators.cache import never_cache
 from django.conf import settings as django_settings
 from .cache_utils import cache_page_with_status
 
 from .models import Tournament, Match
+from .forms import SelfReportResultForm
 from .standings import compute_standings, compute_group_standings
 from .scheduler import get_bracket_data
 from .views import (
     _build_seed_lookup, _apply_seed_labels, _seeds_dict_for_division,
+    finalize_match_result,
 )
 from .player_status import get_busy_info, apply_status_to_matches
 from .player_status import team_status as _team_status
@@ -144,4 +150,59 @@ def public_schedule(request, pk):
         'tournament': tournament,
         'matches': matches,
         'now': now,
+    })
+
+
+def _self_report_state(match):
+    """Return 'waiting', 'locked' or 'open' for a self-report link."""
+    if not match.team1_id or not match.team2_id:
+        return 'waiting'
+    if match.status == 'completed':
+        return 'locked'
+    if (
+        match.division.tournament_type == 'placement'
+        and match.phase == 'group'
+        and match.division.matches.filter(phase='placement').exclude(status='pending').exists()
+    ):
+        return 'locked'
+    return 'open'
+
+
+@never_cache
+def public_match_report(request, match_uuid):
+    """Let players report the result of one match through its unguessable UUID link.
+
+    Only open while the tournament allows self-reporting and the match has no
+    result yet; afterwards only the organiser can change it.
+    """
+    base_qs = Match.objects.select_related('division__tournament', 'team1', 'team2', 'winner')
+    match = get_object_or_404(base_qs, uuid=match_uuid, division__tournament__allow_self_report=True)
+    _activate_club_language(request, match.division.tournament)
+
+    form = None
+    if request.method == 'POST':
+        with transaction.atomic():
+            # Lock the row so two players submitting at once cannot both succeed.
+            match = base_qs.select_for_update(of=('self',)).get(pk=match.pk)
+            if _self_report_state(match) == 'open':
+                form = SelfReportResultForm(request.POST, instance=match)
+                if form.is_valid():
+                    reported = form.save(commit=False)
+                    reported.status = 'completed'
+                    reported.completed_at = timezone.now()
+                    reported.save()
+                    finalize_match_result(reported)
+                    messages.success(request, _("Thank you! The result has been saved."))
+                    return redirect('match_self_report', match_uuid=match.uuid)
+            else:
+                messages.warning(request, _("A result has already been reported for this match."))
+
+    state = _self_report_state(match)
+    if state == 'open' and form is None:
+        form = SelfReportResultForm(instance=match)
+    return render(request, 'tournaments/public/match_report.html', {
+        'tournament': match.division.tournament,
+        'match': match,
+        'state': state,
+        'form': form,
     })

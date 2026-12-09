@@ -1,3 +1,5 @@
+from uuid import uuid4
+
 from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.db import models
@@ -102,6 +104,11 @@ class Tournament(models.Model):
         default=False,
         verbose_name=_("Schedule locked"),
         help_text=_("When locked, the match schedule cannot be changed."),
+    )
+    allow_self_report = models.BooleanField(
+        default=False,
+        verbose_name=_("Allow self-reporting of results"),
+        help_text=_("Players can report a match result by scanning the QR code on the score sheet."),
     )
     logo = models.ImageField(
         upload_to='tournament_logos/',
@@ -343,6 +350,7 @@ class Match(models.Model):
         ('in_progress', _('In Progress')),
         ('completed', _('Completed')),
     ]
+    uuid = models.UUIDField(default=uuid4, editable=False, unique=True)
     division = models.ForeignKey(Division, on_delete=models.CASCADE, related_name='matches')
     team1 = models.ForeignKey('players.Team', on_delete=models.SET_NULL, null=True, blank=True, related_name='team1_matches')
     team2 = models.ForeignKey('players.Team', on_delete=models.SET_NULL, null=True, blank=True, related_name='team2_matches')
