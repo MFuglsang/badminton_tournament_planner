@@ -3033,6 +3033,70 @@ msgstr "Dag"
 msgid "Delete day"
 msgstr "Slet dag"
 
+#: tournaments/models.py
+msgid "Allow self-reporting of results"
+msgstr "Tillad selvrapportering af resultater"
+
+#: tournaments/models.py
+msgid "Players can report a match result by scanning the QR code on the score sheet."
+msgstr "Spillere kan indrapportere en kamps resultat ved at scanne QR-koden på scorekortet."
+
+#: tournaments/forms.py
+msgid "Enter the points for both teams in every set you played."
+msgstr "Indtast point for begge hold i hvert sæt, I har spillet."
+
+#: tournaments/forms.py
+msgid "Enter the result of the match."
+msgstr "Indtast kampens resultat."
+
+#: tournaments/templates/tournaments/tournament_form.html
+msgid "Result reporting"
+msgstr "Resultatindrapportering"
+
+#: tournaments/templates/tournaments/tournament_form.html
+msgid "Players can report a match result by scanning the QR code on the score sheet. Once a result is reported, only you can change it. Anyone with the printed QR code can report a result, so only enable this for relaxed tournaments."
+msgstr "Spillere kan indrapportere en kamps resultat ved at scanne QR-koden på scorekortet. Når et resultat er indrapporteret, er det kun dig, der kan rette det. Alle med den udskrevne QR-kode kan indrapportere et resultat, så slå kun dette til i hyggelige turneringer."
+
+#: tournaments/templates/tournaments/scoresheet.html
+msgid "Scan to report the result"
+msgstr "Scan for at indrapportere resultatet"
+
+#: tournaments/public_views.py
+msgid "Thank you! The result has been saved."
+msgstr "Tak! Resultatet er gemt."
+
+#: tournaments/public_views.py
+msgid "A result has already been reported for this match."
+msgstr "Der er allerede indrapporteret et resultat for denne kamp."
+
+#: tournaments/templates/tournaments/public/match_report.html
+msgid "Report result"
+msgstr "Indrapportér resultat"
+
+#: tournaments/templates/tournaments/public/match_report.html
+msgid "This match is waiting for its participants to be determined. Try again when the players are known."
+msgstr "Denne kamp venter på, at deltagerne bliver afgjort. Prøv igen, når spillerne er kendt."
+
+#: tournaments/templates/tournaments/public/match_report.html
+msgid "A result has been registered for this match. Contact the tournament organiser if it needs to be changed."
+msgstr "Der er registreret et resultat for denne kamp. Kontakt turneringsarrangøren, hvis det skal rettes."
+
+#: tournaments/templates/tournaments/public/match_report.html
+msgid "Result reporting is closed for this match. Contact the tournament organiser."
+msgstr "Indrapportering er lukket for denne kamp. Kontakt turneringsarrangøren."
+
+#: tournaments/templates/tournaments/public/match_report.html
+msgid "Enter the final points for both teams."
+msgstr "Indtast de endelige point for begge hold."
+
+#: tournaments/templates/tournaments/public/match_report.html
+msgid "Enter the points for each set. Leave set 3 empty if it was not played."
+msgstr "Indtast point for hvert sæt. Lad sæt 3 stå tomt, hvis det ikke blev spillet."
+
+#: tournaments/templates/tournaments/public/match_report.html
+msgid "Set"
+msgstr "Sæt"
+
 #~ msgid "Want to add multiple players at once?"
 #~ msgstr "Vil du tilføje flere spillere på én gang?"
 

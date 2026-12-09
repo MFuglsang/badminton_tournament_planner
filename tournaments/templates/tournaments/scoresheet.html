@@ -157,6 +157,21 @@
     color: #999;
     font-size: 0.7rem;
   }
+  .card-body {
+    display: flex;
+    gap: 4mm;
+    align-items: stretch;
+  }
+  .card-main { flex: 1; min-width: 0; }
+  .qr-box {
+    width: 24mm;
+    flex-shrink: 0;
+    text-align: center;
+    font-size: 0.58rem;
+    color: #444;
+    line-height: 1.2;
+  }
+  .qr-box img { width: 24mm; height: 24mm; display: block; }
 
   @media print {
     @page {
@@ -203,6 +218,8 @@
     <span class="court-label">{% trans "Court" %}: <span class="court-write-in">&nbsp;</span></span>
   </div>
 
+  <div class="card-body">
+  <div class="card-main">
   <div class="score-table{% if tournament.scoring_model == 'timed' %} timed-score-table{% endif %}">
     <div></div>
     {% if tournament.scoring_model == 'timed' %}
@@ -247,6 +264,14 @@
       <div class="winner-circle"></div>
       <span class="winner-name">{% if match.team2 %}{% with parts=match.team2.name|split:" & " %}{% for p in parts %}{{ p }}{% if not forloop.last %} / {% endif %}{% endfor %}{% endwith %}{% endif %}</span>
     </div>
+  </div>
+  </div>
+  {% if match.qr_uri %}
+  <div class="qr-box">
+    <img src="{{ match.qr_uri }}" alt="QR">
+    {% trans "Scan to report the result" %}
+  </div>
+  {% endif %}
   </div>
 
 </div>

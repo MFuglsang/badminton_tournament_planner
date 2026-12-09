@@ -70,6 +70,7 @@ class TournamentForm(forms.ModelForm):
             'name', 'date', 'division_model',
             'scoring_model',
             'single_match_duration', 'double_match_duration', 'player_break_time',
+            'allow_self_report',
             'logo',
         ]
         widgets = {
@@ -454,6 +455,72 @@ class MatchResultForm(forms.ModelForm):
             )
         # Auto-complete the match when score + winner are valid
         cleaned['status'] = 'completed'
+        return cleaned
+
+
+class SelfReportResultForm(MatchResultForm):
+    """Result form for players: set points arrive as number inputs and the winner is derived.
+
+    Field names are ``s<set>_1`` (team 1 points) and ``s<set>_2`` (team 2 points).
+    All score rules are inherited from ``MatchResultForm``.
+    """
+
+    def __init__(self, data=None, *args, instance=None, **kwargs):
+        """Translate the raw set inputs into the ``score``/``winner`` data of the parent form.
+
+        Args:
+            data: Submitted POST data, or ``None`` for an unbound form.
+            instance: Match the result is reported for.
+        """
+        timed = instance.division.tournament.scoring_model == 'timed'
+        self.set_count = 1 if timed else 3
+        self.input_max = 99 if timed else 30
+        self.input_error = None
+        raw = {}
+        if data is not None:
+            for n in range(1, self.set_count + 1):
+                for side in (1, 2):
+                    raw[f's{n}_{side}'] = (data.get(f's{n}_{side}') or '').strip()
+            data = self._build_data(raw, instance)
+        super().__init__(data, *args, instance=instance, **kwargs)
+        self.rows = [
+            {
+                'team': team,
+                'inputs': [
+                    {'name': f's{n}_{side}', 'set': n, 'value': raw.get(f's{n}_{side}', '')}
+                    for n in range(1, self.set_count + 1)
+                ],
+            }
+            for side, team in ((1, instance.team1), (2, instance.team2))
+        ]
+
+    def _build_data(self, raw, instance):
+        """Assemble ``score`` and ``winner`` from the raw set inputs."""
+        sets = []
+        for n in range(1, self.set_count + 1):
+            a, b = raw[f's{n}_1'], raw[f's{n}_2']
+            if not a and not b:
+                continue
+            if not all(v.isascii() and v.isdigit() and len(v) <= 2 for v in (a, b)):
+                self.input_error = _("Enter the points for both teams in every set you played.")
+                break
+            sets.append((int(a), int(b)))
+        t1_sets = sum(1 for a, b in sets if a > b)
+        t2_sets = sum(1 for a, b in sets if b > a)
+        winner = ''
+        if t1_sets > t2_sets:
+            winner = instance.team1.pk
+        elif t2_sets > t1_sets:
+            winner = instance.team2.pk
+        return {'score': ', '.join(f'{a}-{b}' for a, b in sets), 'winner': winner}
+
+    def clean(self):
+        """Require a complete, valid result before the match can be completed."""
+        if self.input_error:
+            raise forms.ValidationError(self.input_error)
+        cleaned = super().clean()
+        if 'score' not in self._errors and cleaned.get('status') != 'completed':
+            raise forms.ValidationError(_("Enter the result of the match."))
         return cleaned
 
 
