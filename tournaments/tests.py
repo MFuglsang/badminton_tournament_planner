@@ -4669,3 +4669,19 @@ class PrintProgramDatesTest(TestCase):
         response = self.client.get(reverse('tournament_program_print', args=[t.pk]))
         self.assertEqual(response.status_code, 200)
         self.assertNotContains(response, 'class="match-date"')
+
+    def test_placement_division_is_grouped(self):
+        t = make_tournament(owner=self.user)
+        div = make_division(tournament=t, tournament_type='placement')
+        div.group_count = 2
+        div.save()
+        teams = [make_team(f'Pl-{i}', r1=200 + 2 * i, r2=201 + 2 * i) for i in range(4)]
+        div.teams.add(*teams)
+        from .scheduler import generate_placement
+        for n, m in enumerate(generate_placement(div), start=1):
+            m.match_number = n
+            m.save(update_fields=['match_number'])
+        response = self.client.get(reverse('tournament_program_print', args=[t.pk]))
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.content.decode().count('class="group-heading"'), 4)
+        self.assertContains(response, 'G1 #1 vs G2 #1')

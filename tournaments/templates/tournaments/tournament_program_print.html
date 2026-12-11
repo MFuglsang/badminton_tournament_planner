@@ -344,13 +344,13 @@
     </div>
 
     {# ── Kampe – struktureret efter turneringstype ─── #}
-    {% if dd.division.tournament_type == 'playoff' and dd.groups %}
+    {% if dd.groups %}
 
       {# ── Gruppespil ─── #}
       <div class="phase-heading">{% trans "Group stage" %}</div>
       {% for group in dd.groups %}
       <div class="group-section">
-        <div class="group-heading">{% trans "Group" %} {{ group.number }}</div>
+        <div class="group-heading">{% if dd.division.tournament_type == 'placement' %}{% trans "Initial group" %}{% else %}{% trans "Group" %}{% endif %} {{ group.number }}</div>
         <div class="players-grid" style="margin-bottom:0.5rem;">
           {% for team in group.teams %}
           <div class="player-entry">
@@ -366,6 +366,7 @@
               <th>#</th>
               <th>{% trans "Round" %}</th>
               {% if group.matches.0.scheduled_time %}<th class="tid-header">{% trans "Time" %}</th>{% endif %}
+              <th class="court-col">{% trans "Court" %}</th>
               <th>{% trans "Match" %}</th>
             </tr>
           </thead>
@@ -375,6 +376,7 @@
               <td class="match-no">{{ match.match_number }}</td>
               <td class="round-col">R{{ match.match_round }}</td>
               {% if match.scheduled_time %}<td class="tid-col">{% if days_count > 1 %}<span class="match-date">{{ match.scheduled_time|date:"j/n" }}</span> {% endif %}{{ match.scheduled_time|time:"H:i" }}</td>{% elif group.matches.0.scheduled_time %}<td class="tid-col">–</td>{% endif %}
+                            <td class="court-col">{{ match.court|default:"–" }}</td>
               <td class="teams-col">{{ match.team1.name }}{{ match.t1_seed }}<span class="vs">vs</span>{{ match.team2.name }}{{ match.t2_seed }}</td>
             </tr>
             {% endfor %}
@@ -386,6 +388,44 @@
       </div>
       {% endfor %}
 
+      {% if dd.division.tournament_type == 'placement' %}
+      {# ── Placeringspuljer ─── #}
+      <div class="phase-heading">{% trans "Placement groups" %}</div>
+      {% for group in dd.placement_groups %}
+      <div class="group-section">
+        <div class="group-heading">{% trans "Placement group" %} {{ group.number }}</div>
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>{% trans "Round" %}</th>
+              {% if group.matches.0.scheduled_time %}<th class="tid-header">{% trans "Time" %}</th>{% endif %}
+              <th class="court-col">{% trans "Court" %}</th>
+              <th>{% trans "Match" %}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for match in group.matches %}
+            <tr>
+              <td class="match-no">{{ match.match_number }}</td>
+              <td class="round-col">R{{ match.match_round }}</td>
+              {% if match.scheduled_time %}<td class="tid-col">{% if days_count > 1 %}<span class="match-date">{{ match.scheduled_time|date:"j/n" }}</span> {% endif %}{{ match.scheduled_time|time:"H:i" }}</td>{% elif group.matches.0.scheduled_time %}<td class="tid-col">–</td>{% endif %}
+              <td class="court-col">{{ match.court|default:"–" }}</td>
+              <td class="teams-col">
+                {% if match.team1 and match.team2 %}
+                {{ match.team1.name }}{{ match.t1_seed }}<span class="vs">vs</span>{{ match.team2.name }}{{ match.t2_seed }}
+                {% else %}
+                <span style="color:#888; font-style:italic;">{{ match.bracket_label|default:"TBD vs TBD" }}</span>
+                {% endif %}
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% endfor %}
+
+      {% else %}
       {# ── Slutspil / bracket ─── #}
       <div class="phase-heading">{% trans "Playoff" %}</div>
       {% if dd.bracket_data %}
@@ -464,6 +504,7 @@
           </tbody>
         </table>
       </div>
+      {% endif %}
       {% endif %}
 
     {% elif dd.division.tournament_type == 'tree' and dd.bracket_data %}
