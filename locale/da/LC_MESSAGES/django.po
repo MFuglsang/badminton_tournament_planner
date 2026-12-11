@@ -34,6 +34,9 @@ msgstr "Placeringspulje"
 msgid "Initial group"
 msgstr "Indledende pulje"
 
+msgid "Initial groups"
+msgstr "Indledende puljer"
+
 msgid "The number of groups must be at least one."
 msgstr "Antallet af puljer skal være mindst én."
 
