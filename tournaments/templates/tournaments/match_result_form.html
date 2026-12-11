@@ -80,11 +80,11 @@
                 {% if match.division.tournament.scoring_model == 'timed' %}
                 <label>{% trans "Final score" %}</label>
                 <p style="font-size:0.85rem; color:#64748b;">
-                    {% if match.division.discipline == 'single' %}
-                    {% blocktrans with minutes=match.division.tournament.single_match_duration %}Play for {{ minutes }} minutes. If the score is tied when time is up, play one deciding point and include it in the final score.{% endblocktrans %}
-                    {% else %}
-                    {% blocktrans with minutes=match.division.tournament.double_match_duration %}Play for {{ minutes }} minutes. If the score is tied when time is up, play one deciding point and include it in the final score.{% endblocktrans %}
-                    {% endif %}
+                    {% if match.division.discipline == 'single' %}{% with minutes=match.division.tournament.single_match_duration %}
+                    {% if match.bracket_slot is None %}{% blocktrans %}Play for {{ minutes }} minutes. If the score is tied when time is up, enter the tied score – the match is a draw and each team gets one point.{% endblocktrans %}{% else %}{% blocktrans %}Play for {{ minutes }} minutes. If the score is tied when time is up, play one deciding point and include it in the final score.{% endblocktrans %}{% endif %}
+                    {% endwith %}{% else %}{% with minutes=match.division.tournament.double_match_duration %}
+                    {% if match.bracket_slot is None %}{% blocktrans %}Play for {{ minutes }} minutes. If the score is tied when time is up, enter the tied score – the match is a draw and each team gets one point.{% endblocktrans %}{% else %}{% blocktrans %}Play for {{ minutes }} minutes. If the score is tied when time is up, play one deciding point and include it in the final score.{% endblocktrans %}{% endif %}
+                    {% endwith %}{% endif %}
                 </p>
                 <div class="score-grid" style="grid-template-columns:1fr 92px;">
                     <div class="set-header">{% trans "Final points" %}</div><div></div>
@@ -150,6 +150,7 @@
     var TEAM2_NAME = "{{ match.team2.name|escapejs }}";
     var TIMED_MATCH = {% if match.division.tournament.scoring_model == 'timed' %}true{% else %}false{% endif %};
     var SET_COUNT = TIMED_MATCH ? 1 : 3;
+    var DRAW_ALLOWED = TIMED_MATCH && {% if match.bracket_slot is None %}true{% else %}false{% endif %};
 
     var scoreHidden     = document.getElementById("id_score");
     var winnerSelect    = document.getElementById("{{ form.winner.id_for_label }}");
@@ -184,6 +185,12 @@
         var pk = null, name = null;
         if (t1w > t2w)      { pk = TEAM1_PK; name = TEAM1_NAME; }
         else if (t2w > t1w) { pk = TEAM2_PK; name = TEAM2_NAME; }
+
+        if (DRAW_ALLOWED && parts.length && t1w === t2w) {
+            if (winnerSelect) winnerSelect.value = '';
+            winnerIndicator.innerHTML = '<span class="winner-pill">🤝 {% trans "Draw – one point each" as draw_label %}{{ draw_label|escapejs }}</span>';
+            return;
+        }
 
         if (pk && winnerSelect) {
             for (var i = 0; i < winnerSelect.options.length; i++) {

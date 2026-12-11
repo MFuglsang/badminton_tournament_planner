@@ -443,7 +443,7 @@ var MATCH_LOOKUP = {
 <h3>{% trans "Standings" %}</h3>
 <table style="max-width:780px;">
     <thead>
-        <tr><th>#</th><th>{% if division.discipline == 'single' %}{% trans "Player" %}{% else %}{% trans "Team" %}{% endif %}</th><th title="{% trans 'Matches played' %}">P</th><th title="{% trans 'Matches won' %}">W</th><th title="{% trans 'Matches lost' %}">L</th><th title="{% trans 'Competition points' %}">Pts</th>{% if tournament.scoring_model == 'timed' %}<th>{% trans "Points won" %}</th><th>{% trans "Points lost" %}</th><th>{% trans "Difference" %}</th>{% else %}<th title="{% trans 'Sets won/lost' %}">{% trans "Sets" %}</th><th title="{% trans 'Points for/against' %}">{% trans "Points" %}</th>{% endif %}</tr>
+        <tr><th>#</th><th>{% if division.discipline == 'single' %}{% trans "Player" %}{% else %}{% trans "Team" %}{% endif %}</th><th title="{% trans 'Matches played' %}">P</th><th title="{% trans 'Matches won' %}">W</th><th title="{% trans 'Matches lost' %}">L</th>{% if tournament.scoring_model == 'timed' %}<th title="{% trans 'Matches drawn' %}">D</th>{% endif %}<th title="{% trans 'Competition points' %}">Pts</th>{% if tournament.scoring_model == 'timed' %}<th>{% trans "Points won" %}</th><th>{% trans "Points lost" %}</th><th>{% trans "Difference" %}</th>{% else %}<th title="{% trans 'Sets won/lost' %}">{% trans "Sets" %}</th><th title="{% trans 'Points for/against' %}">{% trans "Points" %}</th>{% endif %}</tr>
     </thead>
     <tbody>
         {% for row in standings %}
@@ -458,8 +458,9 @@ var MATCH_LOOKUP = {
             </td>
             <td><strong>{{ row.team.name }}</strong>{{ seeds_dict|dict_get:row.team.pk }}{% if row.status == 'playing' %} <span title="Spiller i gang">🏸</span>{% elif row.status == 'resting' %} <span class="status-badge-rest" style="font-size:0.72rem; color:#d97706; white-space:nowrap;">⏱ <span class="rest-timer" data-until="{{ row.rest_until|unix_ts }}"></span></span>{% endif %}</td>
             <td>{{ row.played }}</td>
-            <td>{{ row.won }}</td>
+            <td>{{ row.won }}</td>
             <td>{{ row.lost }}</td>
+            {% if tournament.scoring_model == 'timed' %}<td>{{ row.drawn }}</td>{% endif %}
             <td><strong>{{ row.points }}</strong></td>
             {% if tournament.scoring_model == 'timed' %}
             <td style="color:#374151;">{{ row.score_for }}</td>
@@ -483,7 +484,7 @@ var MATCH_LOOKUP = {
     <div style="font-weight:700; font-size:0.9rem; color:#16692c; margin-bottom:0.35rem;">{% trans "Group" %} {{ g_num }}</div>
     <table style="max-width:780px;">
         <thead>
-            <tr><th>#</th><th>{% if division.discipline == 'single' %}{% trans "Player" %}{% else %}{% trans "Team" %}{% endif %}</th><th title="{% trans 'Matches played' %}">P</th><th title="{% trans 'Matches won' %}">W</th><th title="{% trans 'Matches lost' %}">L</th><th title="{% trans 'Competition points' %}">Pts</th>{% if tournament.scoring_model == 'timed' %}<th>{% trans "Points won" %}</th><th>{% trans "Points lost" %}</th><th>{% trans "Difference" %}</th>{% else %}<th title="{% trans 'Sets won/lost' %}">{% trans "Sets" %}</th><th title="{% trans 'Points for/against' %}">{% trans "Points" %}</th>{% endif %}</tr>
+                <tr><th>#</th><th>{% if division.discipline == 'single' %}{% trans "Player" %}{% else %}{% trans "Team" %}{% endif %}</th><th title="{% trans 'Matches played' %}">P</th><th title="{% trans 'Matches won' %}">W</th><th title="{% trans 'Matches lost' %}">L</th>{% if tournament.scoring_model == 'timed' %}<th title="{% trans 'Matches drawn' %}">D</th>{% endif %}<th title="{% trans 'Competition points' %}">Pts</th>{% if tournament.scoring_model == 'timed' %}<th>{% trans "Points won" %}</th><th>{% trans "Points lost" %}</th><th>{% trans "Difference" %}</th>{% else %}<th title="{% trans 'Sets won/lost' %}">{% trans "Sets" %}</th><th title="{% trans 'Points for/against' %}">{% trans "Points" %}</th>{% endif %}</tr>
         </thead>
         <tbody>
             {% for row in g_rows %}
@@ -494,8 +495,9 @@ var MATCH_LOOKUP = {
                 </td>
                 <td><strong>{{ row.team.name }}</strong>{{ seeds_dict|dict_get:row.team.pk }}{% if row.status == 'playing' %} <span title="Spiller i gang">🏸</span>{% elif row.status == 'resting' %} <span class="status-badge-rest" style="font-size:0.72rem; color:#d97706; white-space:nowrap;">⏱ <span class="rest-timer" data-until="{{ row.rest_until|unix_ts }}"></span></span>{% endif %}</td>
                 <td>{{ row.played }}</td>
-                <td>{{ row.won }}</td>
+                <td>{{ row.won }}</td>
                 <td>{{ row.lost }}</td>
+                {% if tournament.scoring_model == 'timed' %}<td>{{ row.drawn }}</td>{% endif %}
                 <td><strong>{{ row.points }}</strong></td>
                 {% if tournament.scoring_model == 'timed' %}
                 <td style="color:#374151;">{{ row.score_for }}</td>
@@ -518,10 +520,10 @@ var MATCH_LOOKUP = {
 <div style="margin-bottom:1rem;">
     <div style="font-weight:700; font-size:0.9rem; color:#16692c; margin-bottom:0.35rem;">{% trans "Placement group" %} {{ g_num }}</div>
     <table style="max-width:780px;">
-        <thead><tr><th>#</th><th>{% if division.discipline == 'single' %}{% trans "Player" %}{% else %}{% trans "Team" %}{% endif %}</th><th>P</th><th>W</th><th>L</th><th>{% trans "Competition points" %}</th></tr></thead>
+        <thead><tr><th>#</th><th>{% if division.discipline == 'single' %}{% trans "Player" %}{% else %}{% trans "Team" %}{% endif %}</th><th>P</th><th>W</th><th>L</th>{% if tournament.scoring_model == 'timed' %}<th>D</th>{% endif %}<th>{% trans "Competition points" %}</th></tr></thead>
         <tbody>
         {% for row in g_rows %}
-            <tr><td>{{ forloop.counter }}</td><td><strong>{{ row.team.name }}</strong></td><td>{{ row.played }}</td><td>{{ row.won }}</td><td>{{ row.lost }}</td><td>{{ row.points }}</td></tr>
+            <tr><td>{{ forloop.counter }}</td><td><strong>{{ row.team.name }}</strong></td><td>{{ row.played }}</td><td>{{ row.won }}</td><td>{{ row.lost }}</td>{% if tournament.scoring_model == 'timed' %}<td>{{ row.drawn }}</td>{% endif %}<td>{{ row.points }}</td></tr>
         {% endfor %}
         </tbody>
     </table>

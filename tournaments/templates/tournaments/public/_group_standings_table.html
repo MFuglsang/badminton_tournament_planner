@@ -3,17 +3,12 @@
 <div class="pub-table-wrap">
 <table>
     <thead>
-        <tr><th>#</th><th>{% if division.discipline == 'single' %}{% trans "Player" %}{% else %}{% trans "Pair" %}{% endif %}</th><th>{% trans "Matches" %}</th><th>{% trans "Won" %}</th><th>{% trans "Lost" %}</th><th>{% if tournament.scoring_model == 'timed' %}{% trans "Competition points" %}{% else %}{% trans "Points" %}{% endif %}</th>{% if tournament.scoring_model == 'timed' %}<th>{% trans "Points won" %}</th><th>{% trans "Points lost" %}</th><th>{% trans "Difference" %}</th>{% endif %}</tr>
+        <tr><th>#</th><th>{% if division.discipline == 'single' %}{% trans "Player" %}{% else %}{% trans "Pair" %}{% endif %}</th><th>{% trans "Matches" %}</th><th>{% trans "Won" %}</th><th>{% trans "Lost" %}</th>{% if tournament.scoring_model == 'timed' %}<th>{% trans "Drawn" %}</th>{% endif %}<th>{% if tournament.scoring_model == 'timed' %}{% trans "Competition points" %}{% else %}{% trans "Points" %}{% endif %}</th>{% if tournament.scoring_model == 'timed' %}<th>{% trans "Points won" %}</th><th>{% trans "Points lost" %}</th><th>{% trans "Difference" %}</th>{% endif %}</tr>
     </thead>
     <tbody>
         {% for row in rows %}
         <tr>
-            <td>
-                {% if forloop.counter == 1 %}<span class="rank-1">🥇</span>
-                {% elif forloop.counter == 2 %}<span class="rank-2">🥈</span>
-                {% elif forloop.counter == 3 %}<span class="rank-3">🥉</span>
-                {% else %}{{ forloop.counter }}{% endif %}
-            </td>
+            <td>{{ forloop.counter }}</td>
             <td>
                 <strong>{{ row.team.name }}</strong>{{ seeds_dict|dict_get:row.team.pk }}
                 {% if row.status == 'playing' %} <span title="{% trans 'Player on court' %}">🏸</span>
@@ -23,6 +18,7 @@
             <td>{{ row.played }}</td>
             <td>{{ row.won }}</td>
             <td>{{ row.lost }}</td>
+            {% if tournament.scoring_model == 'timed' %}<td>{{ row.drawn }}</td>{% endif %}
             <td><strong>{{ row.points }}</strong></td>
             {% if tournament.scoring_model == 'timed' %}<td>{{ row.score_for }}</td><td>{{ row.score_against }}</td><td>{{ row.score_diff }}</td>{% endif %}
         </tr>

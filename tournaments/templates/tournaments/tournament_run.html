@@ -508,7 +508,7 @@
           <table class="standings-compact">
             <thead><tr>
               <th>#</th><th>{% trans "Player" %} / {% trans "Team" %}</th>
-              <th title="{% trans 'Matches played' %}">P</th><th title="{% trans 'Won' %}">W</th><th title="{% trans 'Lost' %}">L</th>
+              <th title="{% trans 'Matches played' %}">P</th><th title="{% trans 'Won' %}">W</th><th title="{% trans 'Lost' %}">L</th>{% if tournament.scoring_model == 'timed' %}<th title="{% trans 'Drawn' %}">D</th>{% endif %}
               <th title="{% if tournament.scoring_model == 'timed' %}{% trans 'Competition points' %}{% else %}{% trans 'Points' %}{% endif %}">Pts</th>{% if tournament.scoring_model == 'timed' %}<th>{% trans "Points won" %}</th><th>{% trans "Points lost" %}</th><th>{% trans "Difference" %}</th>{% else %}<th>{% trans "Sets" %}</th><th>{% trans "Score" %}</th>{% endif %}
             </tr></thead>
             <tbody>
@@ -518,7 +518,7 @@
                 <td>
                   <strong>{{ row.team.name }}</strong>{{ dd.seeds_dict|dict_get:row.team.pk }}
                 </td>
-                <td>{{ row.played }}</td><td>{{ row.won }}</td><td>{{ row.lost }}</td>
+                <td>{{ row.played }}</td><td>{{ row.won }}</td><td>{{ row.lost }}</td>{% if tournament.scoring_model == 'timed' %}<td>{{ row.drawn }}</td>{% endif %}
                 <td class="pts">{{ row.points }}</td>
                 {% if tournament.scoring_model == 'timed' %}
                 <td style="color:#374151;">{{ row.score_for }}</td>

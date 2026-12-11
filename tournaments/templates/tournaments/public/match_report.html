@@ -42,7 +42,7 @@
         <p><strong>{{ match.team1.name }}</strong> {% trans "vs" %} <strong>{{ match.team2.name }}</strong></p>
         {% if match.status == 'completed' %}
         <p class="report-result">{{ match.score }}</p>
-        <p>{% trans "Winner:" %} <strong>{{ match.winner.name }}</strong></p>
+        <p>{% if match.winner %}{% trans "Winner:" %} <strong>{{ match.winner.name }}</strong>{% else %}<strong>{% trans "Draw – one point each" %}</strong>{% endif %}</p>
         <p style="color:#64748b; font-size:0.9rem;">{% trans "A result has been registered for this match. Contact the tournament organiser if it needs to be changed." %}</p>
         {% else %}
         <p style="color:#64748b; font-size:0.9rem;">{% trans "Result reporting is closed for this match. Contact the tournament organiser." %}</p>
