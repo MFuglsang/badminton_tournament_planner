@@ -1356,7 +1356,8 @@ def tournament_program_print(request, pk):
 
         # Build groups for playoff type (teams + matches per group)
         groups = []
-        if division.tournament_type == 'playoff':
+        placement_groups = []
+        if division.tournament_type in ('playoff', 'placement'):
             group_teams_dict = {}
             seen = {}
             for m in division.matches.filter(phase='group').select_related('team1', 'team2').order_by('group_number', 'match_round'):
@@ -1385,6 +1386,16 @@ def tournament_program_print(request, pk):
                     'matches': group_matches_dict.get(g_num, []),
                 })
 
+            if division.tournament_type == 'placement':
+                placement_matches_dict = {}
+                for m in matches:
+                    if m.phase == 'placement':
+                        placement_matches_dict.setdefault(m.group_number or 1, []).append(m)
+                placement_groups = [
+                    {'number': g_num, 'matches': placement_matches_dict[g_num]}
+                    for g_num in sorted(placement_matches_dict)
+                ]
+
         # Bracket data for tree / playoff types
         bracket_data = get_bracket_data(division) if division.tournament_type in ('tree', 'playoff') else None
 
@@ -1397,6 +1408,7 @@ def tournament_program_print(request, pk):
             'matches': matches,
             'seeds_dict': _seeds_dict_for_division(division, seed_lookup),
             'groups': groups,
+            'placement_groups': placement_groups,
             'bracket_data': bracket_data,
             'playoff_matches': playoff_matches,
         })
