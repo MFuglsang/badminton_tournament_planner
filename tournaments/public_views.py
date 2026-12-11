@@ -88,6 +88,10 @@ def public_tournament(request, pk):
     for d in divisions:
         standings = compute_standings(d) if d.tournament_type == 'group' else []
         group_standings = compute_group_standings(d) if d.tournament_type == 'playoff' else []
+        initial_standings = compute_group_standings(d) if d.tournament_type == 'placement' else []
+        placement_standings = (
+            compute_group_standings(d, phase='placement') if d.tournament_type == 'placement' else []
+        )
         bracket_data = get_bracket_data(d) if d.tournament_type in ('tree', 'playoff') else None
 
         # Annotate matches with seed labels + player status
@@ -105,16 +109,34 @@ def public_tournament(request, pk):
             s, ru = _team_status(row['team'], playing_pks, resting)
             row['status'] = s
             row['rest_until'] = ru
-        for _gnum, g_rows in group_standings:
+        for _gnum, g_rows in group_standings + initial_standings + placement_standings:
             for row in g_rows:
                 s, ru = _team_status(row['team'], playing_pks, resting)
                 row['status'] = s
                 row['rest_until'] = ru
 
+        # Placement divisions: one block per pool (standings + matches), initial pools first
+        match_groups = []
+        if d.tournament_type == 'placement':
+            for phase, standings_list in (('group', initial_standings), ('placement', placement_standings)):
+                rows_by_group = dict(standings_list)
+                numbers = sorted({(m.group_number or 1) for m in matches if m.phase == phase})
+                for number in numbers:
+                    match_groups.append({
+                        'phase': phase,
+                        'number': number,
+                        'standings': rows_by_group.get(number, []),
+                        'matches': [
+                            m for m in matches
+                            if m.phase == phase and (m.group_number or 1) == number
+                        ],
+                    })
+
         division_data.append({
             'division': d,
             'standings': standings,
             'group_standings': group_standings,
+            'match_groups': match_groups,
             'bracket_data': bracket_data,
             'matches': matches,
             'seeds_dict': _seeds_dict_for_division(d, seed_lookup),

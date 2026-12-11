@@ -1,0 +1,40 @@
+{% load i18n %}
+{% load tournament_extras %}
+<div class="pub-table-wrap">
+<table>
+    <thead>
+        <tr>
+            <th>{% trans "Round" %}</th><th>#</th><th>{% trans "Team 1" %}</th><th>{% trans "Team 2" %}</th><th>{% trans "Score" %}</th><th>{% trans "Winner" %}</th><th>{% trans "Status" %}</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for match in matches %}
+        {% if match.team2 or match.bracket_label %}
+        <tr>
+            <td>{{ match.match_round }}</td>
+            <td style="color:#888; font-size:0.85rem;">{% if match.match_number %}#{{ match.match_number }}{% else %}–{% endif %}</td>
+            {% if match.bracket_label and not match.team1 %}
+            <td colspan="2" style="color:#888; font-style:italic;">{{ match.bracket_label }}</td>
+            {% else %}
+            <td>
+                {{ match.team1.name }}{{ match.t1_seed }}
+                {% if match.t1_status == 'playing' %} 🏸{% elif match.t1_status == 'resting' %} <span class="status-badge-rest" style="font-size:0.72rem; color:#d97706; white-space:nowrap;">⏱ <span class="rest-timer" data-until="{{ match.t1_rest_until|unix_ts }}"></span></span>{% endif %}
+            </td>
+            <td>
+                {{ match.team2.name }}{{ match.t2_seed }}
+                {% if match.t2_status == 'playing' %} 🏸{% elif match.t2_status == 'resting' %} <span class="status-badge-rest" style="font-size:0.72rem; color:#d97706; white-space:nowrap;">⏱ <span class="rest-timer" data-until="{{ match.t2_rest_until|unix_ts }}"></span></span>{% endif %}
+            </td>
+            {% endif %}
+            <td>{{ match.score|default:"–" }}</td>
+            <td>{% if match.winner %}{{ match.winner.name }}{% if match.walkover %} <span class="badge badge-walkover">WO</span>{% endif %}{% else %}–{% endif %}</td>
+            <td>
+                {% if match.status == 'completed' %}<span class="badge badge-completed">{% trans "Completed" %}</span>
+                {% elif match.status == 'in_progress' %}<span class="badge badge-in-progress">{% trans "In progress" %}</span>
+                {% else %}<span class="badge badge-pending">{% trans "Pending" %}</span>{% endif %}
+            </td>
+        </tr>
+        {% endif %}
+        {% endfor %}
+    </tbody>
+</table>
+</div>

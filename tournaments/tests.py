@@ -2558,6 +2558,25 @@ class PublicViewTest(TestCase):
         response = self.client.get(reverse('public_tournament', args=[self.tournament.pk]))
         self.assertContains(response, self.division.name)
 
+    def test_public_tournament_placement_division_shows_group_standings(self):
+        from .scheduler import generate_placement
+        t = make_tournament(owner=self.tournament.owner)
+        div = make_division(tournament=t, name='Placering', tournament_type='placement')
+        div.group_count = 2
+        div.save()
+        teams = [make_team(f'Pub-{i}', r1=300 + 2 * i, r2=301 + 2 * i) for i in range(4)]
+        div.teams.add(*teams)
+        for n, m in enumerate(generate_placement(div), start=1):
+            m.match_number = n
+            m.save(update_fields=['match_number'])
+        response = self.client.get(reverse('public_tournament', args=[t.pk]))
+        content = response.content.decode()
+        self.assertEqual(response.status_code, 200)
+        self.assertRegex(content, r'(?i)initial group 1|indledende pulje 1')
+        self.assertRegex(content, r'(?i)placement group 2|placeringspulje 2')
+        self.assertEqual(content.count('Pub-0'), 2)  # standings row + match row
+        self.assertContains(response, 'G1 #1 vs G2 #1')
+
     def test_timed_public_standings_show_points_and_difference(self):
         self.tournament.scoring_model = 'timed'
         self.tournament.save(update_fields=['scoring_model'])
