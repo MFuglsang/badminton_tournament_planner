@@ -1376,12 +1376,39 @@ class MatchResultFormValidationTest(TestCase):
         form = self._post('15-21, 10-21', winner=self.t2)
         self.assertTrue(form.is_valid(), form.errors)
 
-    def test_timed_score_requires_deciding_point_if_tied(self):
+    def test_timed_tied_score_is_a_draw_without_winner(self):
         self.tournament.scoring_model = 'timed'
         self.tournament.save(update_fields=['scoring_model'])
         form = self._post('21-21')
+        self.assertTrue(form.is_valid(), form.errors)
+        self.assertIsNone(form.cleaned_data['winner'])
+        self.assertEqual(form.cleaned_data['status'], 'completed')
+
+    def test_timed_tied_score_in_bracket_match_requires_deciding_point(self):
+        self.tournament.scoring_model = 'timed'
+        self.tournament.save(update_fields=['scoring_model'])
+        self.match.bracket_slot = 1
+        self.match.save(update_fields=['bracket_slot'])
+        form = self._post('21-21')
         self.assertFalse(form.is_valid())
         self.assertIn('score', form.errors)
+
+    def test_timed_draw_gives_one_point_to_each_team(self):
+        self.tournament.scoring_model = 'timed'
+        self.tournament.save(update_fields=['scoring_model'])
+        self.division.teams.add(self.t1, self.t2)
+        form = self._post('21-21')
+        self.assertTrue(form.is_valid(), form.errors)
+        match = form.save(commit=False)
+        match.status = form.cleaned_data['status']
+        match.save()
+        rows = {row['team'].pk: row for row in compute_standings(self.division)}
+        for team in (self.t1, self.t2):
+            self.assertEqual(rows[team.pk]['points'], 1)
+            self.assertEqual(rows[team.pk]['drawn'], 1)
+            self.assertEqual(rows[team.pk]['played'], 1)
+            self.assertEqual(rows[team.pk]['won'], 0)
+            self.assertEqual(rows[team.pk]['lost'], 0)
 
     def test_timed_score_accepts_final_deciding_point(self):
         self.tournament.scoring_model = 'timed'

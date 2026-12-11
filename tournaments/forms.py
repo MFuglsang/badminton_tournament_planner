@@ -361,7 +361,7 @@ class MatchResultForm(forms.ModelForm):
                     _("A timed match has one final score. Enter the points for both teams.")
                 )
             a, b = sets[0]
-            if a == b:
+            if a == b and self.instance.bracket_slot is not None:
                 raise forms.ValidationError(
                     _("If the score is tied when time is up, play one deciding point and enter the final score.")
                 )
@@ -424,6 +424,10 @@ class MatchResultForm(forms.ModelForm):
             try:
                 score_t1, score_t2 = _parse_score(score)[0]
             except (ValueError, IndexError):
+                return cleaned
+            if score_t1 == score_t2:
+                cleaned['winner'] = None  # drawn match: no winner, one point each
+                cleaned['status'] = 'completed'
                 return cleaned
             expected_winner = match.team1 if score_t1 > score_t2 else match.team2
             if winner and winner.pk != expected_winner.pk:

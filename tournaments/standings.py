@@ -3,6 +3,7 @@ Standings computation for divisions.
 
 Configuration (not exposed in the GUI):
   win_points    – competition points awarded for a match victory (default: 2)
+  draw_points   – competition points awarded to each team for a drawn match (default: 1)
   loss_points   – competition points awarded for a match loss   (default: 0)
   tiebreakers   – ordered list applied when teams are level on competition points:
                     head-to-head, total points won, then fewest points lost
@@ -12,6 +13,7 @@ import re
 
 STANDINGS_CONFIG = {
     'win_points': 2,
+    'draw_points': 1,
     'loss_points': 0,
     'tiebreakers': ['head_to_head', 'score_for', 'score_against'],
 }
@@ -77,6 +79,7 @@ def compute_standings(division):
             'played': 0,
             'won': 0,
             'lost': 0,
+            'drawn': 0,
             'points': 0,
             'sets_won': 0,
             'sets_lost': 0,
@@ -104,7 +107,12 @@ def compute_standings(division):
                 rows[pk]['sets_won'] += sw
                 rows[pk]['sets_lost'] += sl
 
-        if match.winner_id in rows:
+        if match.winner_id is None:
+            for pk in (t1, t2):
+                if pk in rows:
+                    rows[pk]['drawn'] += 1
+                    rows[pk]['points'] += cfg['draw_points']
+        elif match.winner_id in rows:
             rows[match.winner_id]['won'] += 1
             rows[match.winner_id]['points'] += cfg['win_points']
             loser_id = t2 if match.winner_id == t1 else t1
@@ -161,6 +169,7 @@ def compute_group_standings(division, phase='group'):
                 'played': 0,
                 'won': 0,
                 'lost': 0,
+                'drawn': 0,
                 'points': 0,
                 'sets_won': 0,
                 'sets_lost': 0,
@@ -184,7 +193,12 @@ def compute_group_standings(division, phase='group'):
                     rows[pk]['score_against'] += sa
                     rows[pk]['sets_won'] += sw
                     rows[pk]['sets_lost'] += sl
-            if match.winner_id in rows:
+            if match.winner_id is None:
+                for pk in (t1, t2):
+                    if pk in rows:
+                        rows[pk]['drawn'] += 1
+                        rows[pk]['points'] += cfg['draw_points']
+            elif match.winner_id in rows:
                 rows[match.winner_id]['won'] += 1
                 rows[match.winner_id]['points'] += cfg['win_points']
                 loser_id = t2 if match.winner_id == t1 else t1
@@ -216,9 +230,13 @@ def _h2h_points(team_pk, group_pks, h2h):
         if other_pk == team_pk:
             continue
         key = (min(team_pk, other_pk), max(team_pk, other_pk))
-        winner = h2h.get(key)
+        if key not in h2h:
+            continue
+        winner = h2h[key]
         if winner == team_pk:
             total += cfg['win_points']
+        elif winner is None:
+            total += cfg['draw_points']
     return total
 
 

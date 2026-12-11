@@ -54,13 +54,13 @@
                     <span class="sched-card-teams">{{ match.team1.name }}{{ match.t1_seed }}{% if match.t1_status == 'playing' %} <span title="{% trans 'Match in progress' %}">🏸</span>{% elif match.t1_status == 'resting' %} <span class="status-badge-rest" style="font-size:0.72rem; color:#d97706; white-space:nowrap;">⏱ <span class="rest-timer" data-until="{{ match.t1_rest_until|unix_ts }}"></span></span>{% endif %} <span class="vs">vs</span> {{ match.team2.name }}{{ match.t2_seed }}{% if match.t2_status == 'playing' %} <span title="{% trans 'Match in progress' %}">🏸</span>{% elif match.t2_status == 'resting' %} <span class="status-badge-rest" style="font-size:0.72rem; color:#d97706; white-space:nowrap;">⏱ <span class="rest-timer" data-until="{{ match.t2_rest_until|unix_ts }}"></span></span>{% endif %}</span>
                     <span class="sched-card-result">{{ match.score|default:"" }}</span>
                     {% if match.walkover %}<span class="badge badge-walkover" style="margin-left:0.5rem;">WO</span>{% endif %}
-                    <span class="sched-card-winner">🏆 {{ match.winner.name|default:"" }}</span>
+                    <span class="sched-card-winner">{% if match.winner %}🏆 {{ match.winner.name }}{% elif match.score %}🤝 {% trans "Draw" %}{% endif %}</span>
                 </summary>
                 <div class="sched-card-detail">
                     <strong>{% trans "Division" %}:</strong> {{ match.division.name }} &nbsp;·&nbsp;
                     <strong>{% trans "Round" %}:</strong> {{ match.match_round }} &nbsp;·&nbsp;
                     <strong>{% trans "Score" %}:</strong> {{ match.score|default:"–" }} &nbsp;·&nbsp;
-                    <strong>{% trans "Winner" %}:</strong> {{ match.winner.name|default:"–" }}
+                    <strong>{% trans "Winner" %}:</strong> {{ match.winner.name|default:"–" }}{% if not match.winner and match.score %} ({% trans "Draw" %}){% endif %}
                     {% if match.walkover %}&nbsp;·&nbsp;<em>Walk-over</em>{% endif %}
                 </div>
             </details>

@@ -995,6 +995,21 @@ msgstr "Point i alt"
 msgid "Play for %(minutes)s minutes. If the score is tied when time is up, play one deciding point and include it in the final score."
 msgstr "Spil i %(minutes)s minutter. Hvis stillingen er lige, når tiden er gået, spilles ét afgørende point, som medregnes i slutscoren."
 
+msgid "Play for %(minutes)s minutes. If the score is tied when time is up, enter the tied score – the match is a draw and each team gets one point."
+msgstr "Spil i %(minutes)s minutter. Hvis stillingen er lige, når tiden er gået, indtastes den lige stilling – kampen er uafgjort, og hvert hold får ét point."
+
+msgid "Draw – one point each"
+msgstr "Uafgjort – ét point til hvert hold"
+
+msgid "Draw"
+msgstr "Uafgjort"
+
+msgid "Drawn"
+msgstr "Uafgjort"
+
+msgid "Matches drawn"
+msgstr "Uafgjorte kampe"
+
 #: tournaments/templates/tournaments/tournament_form.html
 msgid "For timed matches, these durations are the playing time. The schedule uses the match duration plus the player break."
 msgstr "Ved kampe på tid er dette spilletiden. Kampprogrammet bruger kampens varighed plus spillernes hviletid."

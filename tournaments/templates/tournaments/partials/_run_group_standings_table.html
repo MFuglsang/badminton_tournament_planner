@@ -2,7 +2,7 @@
 <table class="standings-compact" style="margin-bottom:0.75rem;">
   <thead><tr>
     <th>#</th><th>{% trans "Player" %} / {% trans "Team" %}</th>
-    <th>P</th><th>W</th><th>L</th><th title="{% if tournament.scoring_model == 'timed' %}{% trans 'Competition points' %}{% else %}{% trans 'Points' %}{% endif %}">Pts</th>{% if tournament.scoring_model == 'timed' %}<th>{% trans "Points won" %}</th><th>{% trans "Points lost" %}</th><th>{% trans "Difference" %}</th>{% else %}<th>{% trans "Sets" %}</th><th>{% trans "Score" %}</th>{% endif %}
+    <th>P</th><th>W</th><th>L</th>{% if tournament.scoring_model == 'timed' %}<th>D</th>{% endif %}<th title="{% if tournament.scoring_model == 'timed' %}{% trans 'Competition points' %}{% else %}{% trans 'Points' %}{% endif %}">Pts</th>{% if tournament.scoring_model == 'timed' %}<th>{% trans "Points won" %}</th><th>{% trans "Points lost" %}</th><th>{% trans "Difference" %}</th>{% else %}<th>{% trans "Sets" %}</th><th>{% trans "Score" %}</th>{% endif %}
   </tr></thead>
   <tbody>
     {% for row in rows %}
@@ -12,7 +12,7 @@
         <strong>{{ row.team.name }}</strong>{{ seeds_dict|dict_get:row.team.pk }}
         {% if show_advance and forloop.counter <= division.advance_count %}<span style="font-size:0.65rem; color:#16a34a; margin-left:0.2rem;">↑</span>{% endif %}
       </td>
-      <td>{{ row.played }}</td><td>{{ row.won }}</td><td>{{ row.lost }}</td>
+      <td>{{ row.played }}</td><td>{{ row.won }}</td><td>{{ row.lost }}</td>{% if tournament.scoring_model == 'timed' %}<td>{{ row.drawn }}</td>{% endif %}
       <td class="pts">{{ row.points }}</td>
       {% if tournament.scoring_model == 'timed' %}
       <td>{{ row.score_for }}</td>
