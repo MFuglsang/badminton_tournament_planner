@@ -198,16 +198,20 @@ class TournamentDayUniqueTest(TestCase):
 
 class TournamentDayStrTest(TestCase):
     def test_str_with_end_time(self):
+        from django.utils.translation import override
         day = make_day(make_tournament())
-        s = str(day)
+        with override('da'):
+            s = str(day)
         self.assertIn("Dag 1", s)
         self.assertIn("09:00", s)
         self.assertIn("22:00", s)
         self.assertIn("buffer", s)
 
     def test_str_without_end_time(self):
+        from django.utils.translation import override
         day = make_day(make_tournament(), end=None)
-        s = str(day)
+        with override('da'):
+            s = str(day)
         self.assertIn("Dag 1", s)
         self.assertIn("løber over", s)
 
@@ -4618,6 +4622,95 @@ class TranslationPhase3Test(TestCase):
             if m in translated and not translated[m].strip()
         ]
         self.assertFalse(empty, f"msgstr er tom for: {empty}")
+
+
+class UserInterfaceTranslationTest(TestCase):
+    def test_danish_catalog_contains_current_interface_strings(self):
+        from django.utils.translation import gettext, ngettext, override
+
+        with override('da'):
+            for source, expected in [
+                ('Small', 'Lille'),
+                ('Club tier', 'Klubstørrelse'),
+                ('Started at', 'Startet kl.'),
+                ('Close', 'Luk'),
+                ('End', 'Slut'),
+                ('Match duration', 'Kampvarighed'),
+                ('Player available in', 'Spilleren er tilgængelig om'),
+                ('None', 'Ingen'),
+                ('No matches found', 'Ingen kampe fundet'),
+                ('Found', 'fundet'),
+                ('The logo file is too large (max %(mb)d MB).', 'Logofilen er for stor (maks. %(mb)d MB).'),
+                ('Unsupported image format \'%(fmt)s\'. Allowed: PNG, JPEG, GIF, WEBP.', 'Billedformatet \'%(fmt)s\' understøttes ikke. Tilladte formater: PNG, JPEG, GIF, WEBP.'),
+                ('The backup file is too large (max %(mb)d MB).', 'Backupfilen er for stor (maks. %(mb)d MB).'),
+                ('Import failed and was rolled back: %(err)s', 'Importen mislykkedes og blev rullet tilbage: %(err)s'),
+            ]:
+                with self.subTest(source=source):
+                    self.assertEqual(gettext(source), expected)
+            self.assertEqual(ngettext('%(counter)s participant', '%(counter)s participants', 1) % {'counter': 1}, '1 deltager')
+            self.assertEqual(ngettext('%(counter)s participant', '%(counter)s participants', 2) % {'counter': 2}, '2 deltagere')
+
+    def test_day_labels_follow_active_language(self):
+        from django.utils.translation import override
+
+        day = make_day(make_tournament(), date=datetime.date(2026, 7, 1))
+        with override('en'):
+            self.assertEqual(str(day), 'Day 1 – 2026-07-01 (09:00–22:00, courts: 4, 30 min. buffer)')
+        with override('da'):
+            self.assertEqual(str(day), 'Dag 1 – 2026-07-01 (09:00–22:00, baner: 4, 30 min. buffer)')
+        day.end_time = None
+        with override('en'):
+            self.assertEqual(str(day), 'Day 1 – 2026-07-01 (from 09:00, courts: 4, open-ended)')
+        with override('da'):
+            self.assertEqual(str(day), 'Dag 1 – 2026-07-01 (fra 09:00, baner: 4, løber over)')
+
+    def test_run_search_messages_follow_selected_language(self):
+        user = make_user()
+        self.client.force_login(user)
+        tournament = make_tournament(owner=user)
+        for language, found, no_matches in [
+            ('en', 'Found', 'No matches found'),
+            ('da', 'fundet', 'Ingen kampe fundet'),
+        ]:
+            with self.subTest(language=language):
+                self.client.cookies['django_language'] = language
+                response = self.client.get(reverse('tournament_run', args=[tournament.pk]))
+                self.assertContains(response, f"hits.length + ' {found}'")
+                self.assertContains(response, f"'{no_matches}'")
+
+    def test_match_placeholder_labels_follow_active_language(self):
+        from django.utils.translation import override
+
+        match = Match(division=make_division(name='A'), match_round=1)
+        with override('en'):
+            self.assertEqual(str(match), 'R1: TBD vs Bye (A)')
+        with override('da'):
+            self.assertEqual(str(match), 'R1: Afventer mod Fri (A)')
+
+    def test_schedule_editor_and_api_translate_unresolved_matches(self):
+        user = make_user()
+        self.client.force_login(user)
+        tournament = make_tournament(owner=user)
+        day = make_day(tournament)
+        division = make_division(tournament=tournament)
+        match = Match.objects.create(division=division, match_number=1)
+        self.client.cookies['django_language'] = 'da'
+        editor_url = reverse('schedule_editor', args=[tournament.pk])
+        suggestions_url = reverse('schedule_suggestions', args=[tournament.pk])
+        assign_url = reverse('schedule_assign', args=[tournament.pk])
+        time = f'{day.date} 09:00'
+
+        self.assertContains(self.client.get(editor_url), 'kamp mangler et tidspunkt')
+        response = self.client.get(suggestions_url, {'time': time, 'court': '1'})
+        self.assertEqual(response.json()['suggestions'][0]['team1'], 'Afventer')
+        self.assertEqual(response.json()['suggestions'][0]['team2'], 'Afventer')
+        response = self.client.post(assign_url, data=json.dumps({
+            'match_id': match.pk, 'time': time, 'court': '1',
+        }), content_type='application/json')
+        self.assertEqual(response.json()['team1'], 'Afventer')
+        self.assertEqual(response.json()['team2'], 'Afventer')
+        self.assertContains(self.client.get(editor_url), 'Afventer')
+        self.assertEqual(self.client.get(suggestions_url).json()['error'], 'Ugyldigt tidspunkt')
 
 
 # ---------------------------------------------------------------------------

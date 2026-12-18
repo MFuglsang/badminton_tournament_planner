@@ -61,7 +61,7 @@
                     <strong>{% trans "Round" %}:</strong> {{ match.match_round }} &nbsp;·&nbsp;
                     <strong>{% trans "Score" %}:</strong> {{ match.score|default:"–" }} &nbsp;·&nbsp;
                     <strong>{% trans "Winner" %}:</strong> {{ match.winner.name|default:"–" }}{% if not match.winner and match.score %} ({% trans "Draw" %}){% endif %}
-                    {% if match.walkover %}&nbsp;·&nbsp;<em>Walk-over</em>{% endif %}
+                    {% if match.walkover %}&nbsp;·&nbsp;<em>{% trans "Walk-over" %}</em>{% endif %}
                 </div>
             </details>
         {% elif match.status == 'in_progress' %}

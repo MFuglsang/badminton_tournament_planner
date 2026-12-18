@@ -926,7 +926,9 @@ document.querySelectorAll('details').forEach(function(d) {
       }
     });
 
-    countEl.textContent = hits.length ? hits.length + ' fundet' : 'Ingen kampe fundet';
+    {% translate "Found" as search_found %}
+    {% translate "No matches found" as search_no_matches %}
+    countEl.textContent = hits.length ? hits.length + ' {{ search_found|escapejs }}' : '{{ search_no_matches|escapejs }}';
 
     // Scroll to the first hit
     if (hits.length) {

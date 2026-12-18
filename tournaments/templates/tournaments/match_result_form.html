@@ -54,7 +54,7 @@
     <div class="card">
         <h1 style="margin-top:0; font-size:1.3rem;">{% trans "Register result" %}</h1>
         <div style="background:#f0fdf4; border-left:4px solid #16692c; padding:0.65rem 1rem; border-radius:4px; margin-bottom:1.5rem; font-size:0.875rem;">
-            <strong>{% trans "Match:" %}</strong> {{ match.team1.name }} vs {{ match.team2.name|default:"Bye" }}<br>
+            <strong>{% trans "Match:" %}</strong> {{ match.team1.name }} {% trans "vs" %} {% if match.team2 %}{{ match.team2.name }}{% else %}{% trans "Bye" %}{% endif %}<br>
             <strong>{% trans "Division:" %}</strong> {{ match.division.name }} &nbsp;·&nbsp; <strong>{% trans "Round:" %}</strong> {{ match.match_round }}
         </div>
         <form method="post" id="result-form">

@@ -2011,7 +2011,7 @@ def schedule_suggestions(request, pk):
         naive_dt = datetime.strptime(time_str, "%Y-%m-%d %H:%M")
         slot_dt = timezone.make_aware(naive_dt) if timezone.is_naive(naive_dt) else naive_dt
     except (ValueError, TypeError):
-        return JsonResponse({'error': 'Invalid time'}, status=400)
+        return JsonResponse({'error': _('Invalid time')}, status=400)
 
     break_td = timedelta(minutes=tournament.player_break_time)
 
@@ -2085,8 +2085,8 @@ def schedule_suggestions(request, pk):
             'division': m.division.name,
             'priority': m.division.schedule_priority,
             'discipline': m.division.discipline,
-            'team1': m.team1.name if m.team1 else (m.bracket_label or 'TBD'),
-            'team2': m.team2.name if m.team2 else 'TBD',
+            'team1': m.team1.name if m.team1 else (m.bracket_label or _('TBD')),
+            'team2': m.team2.name if m.team2 else _('TBD'),
             'phase': m.phase,
             'round': m.match_round,
         })
@@ -2121,8 +2121,8 @@ def schedule_assign(request, pk):
         'ok': True,
         'match_number': match.match_number,
         'division': match.division.name,
-        'team1': match.team1.name if match.team1 else (match.bracket_label or 'TBD'),
-        'team2': match.team2.name if match.team2 else 'TBD',
+        'team1': match.team1.name if match.team1 else (match.bracket_label or _('TBD')),
+        'team2': match.team2.name if match.team2 else _('TBD'),
     })
 
 

@@ -415,7 +415,8 @@
                 {% if match.team1 and match.team2 %}
                 {{ match.team1.name }}{{ match.t1_seed }}<span class="vs">vs</span>{{ match.team2.name }}{{ match.t2_seed }}
                 {% else %}
-                <span style="color:#888; font-style:italic;">{{ match.bracket_label|default:"TBD vs TBD" }}</span>
+                {% trans "TBD vs TBD" as tbd_match %}
+                <span style="color:#888; font-style:italic;">{{ match.bracket_label|default:tbd_match }}</span>
                 {% endif %}
               </td>
             </tr>
@@ -443,7 +444,7 @@
                   <div class="bracket-team" style="color:#888; font-style:italic;">{{ slot.match.bracket_label }}</div>
                 {% else %}
                   <div class="bracket-team{% if slot.match.winner_id == slot.match.team1_id %} winner{% endif %}">
-                    {% if slot.match.team1 %}{{ slot.match.team1.name }}{{ slot.match.t1_seed }}{% elif slot.match.bracket_label %}{{ slot.match.bracket_label }}{% else %}TBD{% endif %}
+                    {% if slot.match.team1 %}{{ slot.match.team1.name }}{{ slot.match.t1_seed }}{% elif slot.match.bracket_label %}{{ slot.match.bracket_label }}{% else %}{% trans "TBD" %}{% endif %}
                   </div>
                   {% if slot.match.team2 %}
                   <div class="bracket-team{% if slot.match.winner_id == slot.match.team2_id %} winner{% endif %}">
@@ -452,7 +453,7 @@
                   {% elif slot.match.status == 'completed' %}
                   <div class="bracket-team bye">{% trans "Bye" %}</div>
                   {% else %}
-                  <div class="bracket-team bye">TBD</div>
+                  <div class="bracket-team bye">{% trans "TBD" %}</div>
                   {% endif %}
                 {% endif %}
               </div>
@@ -496,7 +497,7 @@
                 {% elif match.bracket_label %}
                 <span style="color:#888; font-style:italic;">{{ match.bracket_label }}</span>
                 {% else %}
-                <span style="color:#aaa;">TBD vs TBD</span>
+                <span style="color:#aaa;">{% trans "TBD vs TBD" %}</span>
                 {% endif %}
               </td>
             </tr>
@@ -525,7 +526,7 @@
                   <div class="bracket-team" style="color:#888; font-style:italic;">{{ slot.match.bracket_label }}</div>
                 {% else %}
                   <div class="bracket-team{% if slot.match.winner_id == slot.match.team1_id %} winner{% endif %}">
-                    {% if slot.match.team1 %}{{ slot.match.team1.name }}{{ slot.match.t1_seed }}{% elif slot.match.bracket_label %}{{ slot.match.bracket_label }}{% else %}TBD{% endif %}
+                    {% if slot.match.team1 %}{{ slot.match.team1.name }}{{ slot.match.t1_seed }}{% elif slot.match.bracket_label %}{{ slot.match.bracket_label }}{% else %}{% trans "TBD" %}{% endif %}
                   </div>
                   {% if slot.match.team2 %}
                   <div class="bracket-team{% if slot.match.winner_id == slot.match.team2_id %} winner{% endif %}">
@@ -534,7 +535,7 @@
                   {% elif slot.match.status == 'completed' %}
                   <div class="bracket-team bye">{% trans "Bye" %}</div>
                   {% else %}
-                  <div class="bracket-team bye">TBD</div>
+                  <div class="bracket-team bye">{% trans "TBD" %}</div>
                   {% endif %}
                 {% endif %}
               </div>
@@ -577,7 +578,7 @@
                 {% elif match.bracket_label %}
                 <span style="color:#888; font-style:italic;">{{ match.bracket_label }}</span>
                 {% else %}
-                <span style="color:#aaa;">TBD vs TBD</span>
+                <span style="color:#aaa;">{% trans "TBD vs TBD" %}</span>
                 {% endif %}
               </td>
             </tr>
@@ -624,7 +625,7 @@
                 {% elif match.bracket_label %}
                 <span style="color:#888; font-style:italic;">{{ match.bracket_label }}</span>
                 {% else %}
-                <span style="color:#aaa;">TBD vs TBD</span>
+                <span style="color:#aaa;">{% trans "TBD vs TBD" %}</span>
                 {% endif %}
               </td>
             </tr>

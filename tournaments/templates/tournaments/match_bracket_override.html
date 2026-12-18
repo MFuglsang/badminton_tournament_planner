@@ -7,7 +7,9 @@
     <h1 style="margin-top:0;">{% trans "Change team in bracket" %}</h1>
 
     <div style="background:#fff8e1; border-left:4px solid #f59e0b; padding:0.75rem 1rem; border-radius:4px; margin-bottom:1.5rem;">
-      <strong>{{ match.division.name }}</strong> – {{ match.bracket_label|default:"Playoff match" }}<br>
+      {% trans "Playoff match" as playoff_match %}
+      {% trans "TBD" as tbd %}
+      <strong>{{ match.division.name }}</strong> – {{ match.bracket_label|default:playoff_match }}<br>
       <span style="color:#888; font-size:0.9rem;">
         {% trans "Round" %} {{ match.match_round }}
         {% if match.match_number %} · {% trans "Match" %} #{{ match.match_number }}{% endif %}
@@ -25,7 +27,7 @@
       <div class="form-group" style="margin-bottom:1rem;">
         <label for="team1">{% trans "Team 1" %}</label>
         <select name="team1" id="team1" class="form-control">
-          <option value="">— {% blocktrans with name=match.team1.name|default:"TBD" %}keep current ({{ name }}){% endblocktrans %} —</option>
+          <option value="">— {% blocktrans with name=match.team1.name|default:tbd %}keep current ({{ name }}){% endblocktrans %} —</option>
           {% for team in teams %}
           <option value="{{ team.pk }}"{% if match.team1_id == team.pk %} selected{% endif %}>
             {{ team.name }}
@@ -37,7 +39,7 @@
       <div class="form-group" style="margin-bottom:1.5rem;">
         <label for="team2">{% trans "Team 2" %}</label>
         <select name="team2" id="team2" class="form-control">
-          <option value="">— {% blocktrans with name=match.team2.name|default:"TBD" %}keep current ({{ name }}){% endblocktrans %} —</option>
+          <option value="">— {% blocktrans with name=match.team2.name|default:tbd %}keep current ({{ name }}){% endblocktrans %} —</option>
           {% for team in teams %}
           <option value="{{ team.pk }}"{% if match.team2_id == team.pk %} selected{% endif %}>
             {{ team.name }}
