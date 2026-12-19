@@ -878,7 +878,7 @@ msgstr ""
 #: tournaments/forms.py:94
 #, python-format
 msgid "The logo file is too large (max %(mb)d MB)."
-msgstr ""
+msgstr "Logofilen er for stor (maks. %(mb)d MB)."
 
 #: tournaments/forms.py:108
 msgid "The logo could not be read as a valid image."
@@ -887,7 +887,7 @@ msgstr "Logoet kunne ikke læses som et gyldigt billede."
 #: tournaments/forms.py:118
 #, python-format
 msgid "Unsupported image format '%(fmt)s'. Allowed: PNG, JPEG, GIF, WEBP."
-msgstr ""
+msgstr "Billedformatet '%(fmt)s' understøttes ikke. Tilladte formater: PNG, JPEG, GIF, WEBP."
 
 #: tournaments/forms.py:131
 msgid "e.g. Mens singles A, Womens doubles B …"
@@ -1565,7 +1565,7 @@ msgstr ""
 #: tournaments/templates/tournaments/division_medals_edit.html:80
 #: tournaments/templates/tournaments/division_medals_edit.html:100
 msgid "None"
-msgstr ""
+msgstr "Ingen"
 
 #: tournaments/templates/tournaments/division_medals_edit.html:111
 msgid "Save overrides"
@@ -1781,8 +1781,8 @@ msgstr "Program låst"
 #, python-format
 msgid "%(counter)s participant"
 msgid_plural "%(counter)s participants"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "%(counter)s deltager"
+msgstr[1] "%(counter)s deltagere"
 
 #: tournaments/templates/tournaments/public/tournament.html:40
 #: tournaments/templates/tournaments/tournament_detail.html:382
@@ -2764,7 +2764,7 @@ msgstr "Turnering \"%(name)s\" er slettet."
 #: tournaments/views.py:298
 #, python-format
 msgid "The backup file is too large (max %(mb)d MB)."
-msgstr ""
+msgstr "Backupfilen er for stor (maks. %(mb)d MB)."
 
 #: tournaments/views.py:307
 msgid "The file could not be read as JSON."
@@ -2777,7 +2777,75 @@ msgstr "Ukendt backup-format (version mangler eller er forkert)."
 #: tournaments/views.py:326
 #, python-format
 msgid "Import failed and was rolled back: %(err)s"
-msgstr ""
+msgstr "Importen mislykkedes og blev rullet tilbage: %(err)s"
+
+msgid "Small"
+msgstr "Lille"
+
+msgid "Medium"
+msgstr "Mellem"
+
+msgid "Large"
+msgstr "Stor"
+
+msgid "Unlimited"
+msgstr "Ubegrænset"
+
+msgid "Club tier"
+msgstr "Klubstørrelse"
+
+msgid "Determines how many players the club may register."
+msgstr "Bestemmer hvor mange spillere klubben kan registrere."
+
+msgid "Started at"
+msgstr "Startet kl."
+
+msgid "Close"
+msgstr "Luk"
+
+msgid "End"
+msgstr "Slut"
+
+msgid "Match duration"
+msgstr "Kampvarighed"
+
+msgid "Player available in"
+msgstr "Spilleren er tilgængelig om"
+
+msgid "Found"
+msgstr "fundet"
+
+msgid "No matches found"
+msgstr "Ingen kampe fundet"
+
+#, python-format
+msgid "Day %(day)s – %(date)s (%(start)s–%(end)s, courts: %(courts)s, %(buffer)s min. buffer)"
+msgstr "Dag %(day)s – %(date)s (%(start)s–%(end)s, baner: %(courts)s, %(buffer)s min. buffer)"
+
+#, python-format
+msgid "Day %(day)s – %(date)s (from %(start)s, courts: %(courts)s, open-ended)"
+msgstr "Dag %(day)s – %(date)s (fra %(start)s, baner: %(courts)s, løber over)"
+
+msgid "TBD"
+msgstr "Afventer"
+
+msgid "TBD vs TBD"
+msgstr "Afventer mod afventer"
+
+msgid "Playoff match"
+msgstr "Slutspilskamp"
+
+msgid "Invalid time"
+msgstr "Ugyldigt tidspunkt"
+
+msgid "match missing a time slot"
+msgid_plural "matches missing a time slot"
+msgstr[0] "kamp mangler et tidspunkt"
+msgstr[1] "kampe mangler et tidspunkt"
+
+#, python-format
+msgid "R%(round)s: %(team1)s vs %(team2)s (%(division)s)"
+msgstr "R%(round)s: %(team1)s mod %(team2)s (%(division)s)"
 
 #: tournaments/views.py:459
 #, python-format

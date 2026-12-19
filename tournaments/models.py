@@ -225,16 +225,17 @@ class TournamentDay(models.Model):
         return count
 
     def __str__(self):
+        values = {
+            'day': self.day_number,
+            'date': self.date,
+            'start': self.start_time.strftime('%H:%M'),
+            'courts': self.court_count,
+            'buffer': self.buffer_minutes,
+        }
         if self.end_time:
-            return (
-                f"Dag {self.day_number} \u2013 {self.date} "
-                f"({self.start_time.strftime('%H:%M')}\u2013{self.end_time.strftime('%H:%M')}, "
-                f"{self.court_count} baner, {self.buffer_minutes} min. buffer)"
-            )
-        return (
-            f"Dag {self.day_number} \u2013 {self.date} "
-            f"(fra {self.start_time.strftime('%H:%M')}, {self.court_count} baner, l\u00f8ber over)"
-        )
+            values['end'] = self.end_time.strftime('%H:%M')
+            return _("Day %(day)s – %(date)s (%(start)s–%(end)s, courts: %(courts)s, %(buffer)s min. buffer)") % values
+        return _("Day %(day)s – %(date)s (from %(start)s, courts: %(courts)s, open-ended)") % values
 
 
 class Division(models.Model):
@@ -387,9 +388,11 @@ class Match(models.Model):
         Returns:
             str: Match round and participant labels.
         """
-        t1 = self.team1 or self.bracket_label or 'TBD'
-        t2 = self.team2 or ('Bye' if not self.bracket_label else 'TBD')
-        return f"R{self.match_round}: {t1} vs {t2} ({self.division.name})"
+        t1 = self.team1 or self.bracket_label or _("TBD")
+        t2 = self.team2 or (_("Bye") if not self.bracket_label else _("TBD"))
+        return _("R%(round)s: %(team1)s vs %(team2)s (%(division)s)") % {
+            'round': self.match_round, 'team1': t1, 'team2': t2, 'division': self.division.name,
+        }
 
 
 class DivisionSeed(models.Model):

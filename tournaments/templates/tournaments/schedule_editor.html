@@ -35,7 +35,7 @@
   </form>
   <span style="color:#64748b; font-size:.9rem;">
     <strong style="color:{% if unscheduled_count %}#b91c1c{% else %}#16a34a{% endif %};">{{ unscheduled_count }}</strong>
-    match{% if unscheduled_count != 1 %}es{% endif %} {% trans "missing a time slot" %}
+    {% blocktrans count counter=unscheduled_count %}match missing a time slot{% plural %}matches missing a time slot{% endblocktrans %}
   </span>
 </div>
 
@@ -78,9 +78,10 @@
                 {{ match.division.name }}{% if match.phase == 'playoff' %} · {% trans "Playoff" %}{% endif %}
               </span>
               <div style="font-size:.85rem; font-weight:500; line-height:1.4;">
-                {{ match.team1.name|default:match.bracket_label|default:"TBD" }}
+                {% trans "TBD" as tbd %}
+                {{ match.team1.name|default:match.bracket_label|default:tbd }}
                 <span style="color:#94a3b8; font-weight:400;"> {% trans "vs" %} </span>
-                {{ match.team2.name|default:"TBD" }}
+                {{ match.team2.name|default:tbd }}
               </div>
               <div style="font-size:.75rem; color:#64748b;">#{{ match.match_number }} · R{{ match.match_round }}</div>
             </div>
