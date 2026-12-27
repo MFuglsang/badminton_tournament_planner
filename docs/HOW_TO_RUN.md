@@ -1,9 +1,9 @@
 # How to Run the Badminton Tournament Planner
 
 ## Prerequisites
-1. **Python**: Ensure Python 3.13.9 or higher is installed.
+1. **Python**: Use Python 3.13 (the Docker image uses Python 3.13).
 2. **Virtual Environment**: Use a virtual environment to manage dependencies.
-3. **Django**: The application is built using Django 6.0.4.
+3. **Dependencies**: Install the versions specified in `requirements.txt`.
 
 ---
 
@@ -29,6 +29,10 @@ pip install -r requirements.txt
 ```
 
 ### 4. Apply Migrations
+For local development, set `DEBUG=True` in your shell first (for example,
+`export DEBUG=True` on macOS/Linux or `$env:DEBUG="True"` in PowerShell).
+The development settings use SQLite when `POSTGRES_HOST` is not set.
+
 ```bash
 python manage.py migrate
 ```
@@ -50,18 +54,16 @@ python manage.py runserver
 - **Homepage**: [http://127.0.0.1:8000/](http://127.0.0.1:8000/)
 - **Tournaments**: [http://127.0.0.1:8000/tournaments/](http://127.0.0.1:8000/tournaments/)
 - **Players**: [http://127.0.0.1:8000/players/](http://127.0.0.1:8000/players/)
-- **Admin Panel**: [http://127.0.0.1:8000/admin/](http://127.0.0.1:8000/admin/)
+- **Dashboard**: [http://127.0.0.1:8000/dashboard/](http://127.0.0.1:8000/dashboard/)
+- **Admin Panel**: [http://127.0.0.1:8000/admin/](http://127.0.0.1:8000/admin/) by default; `ADMIN_URL` can change this path.
 
 ---
 
 ## Workflow: Set Up and Run a Tournament
 
-1. **Create players** via `/admin/players/player/add/` or `/players/add/`.
-2. **Create teams** (pairs of players) via `/admin/players/team/add/` or `/players/teams/add/`.
-3. **Create a tournament** via `/admin/tournaments/tournament/add/`.
-4. **Create divisions** under the tournament via `/admin/tournaments/division/add/`, then add teams to each division.
-5. **Generate the match programme** by visiting the tournament page (`/tournaments/<id>/`) and clicking **Generate match programme** for a division.
-6. **Record results** by clicking **Record result** for the individual matches.
+Sign in and follow the [organiser workflow](SYSTEM_PRESENTATION.md) to create
+players, configure tournament days and divisions, generate programmes and a
+time schedule, and run matches.
 
 ---
 
@@ -70,7 +72,7 @@ python manage.py runserver
 For deployment on a new Ubuntu or Debian server, follow the
 [Linux deployment guide](DEPLOYMENT_LINUX.md).
 
-See [docs/dockerplan.md](docs/dockerplan.md) for the full architecture overview and operational guide.
+See [dockerplan.md](dockerplan.md) for the architecture overview and operational guide.
 
 ### Quick start
 
@@ -90,7 +92,8 @@ docker compose exec web python manage.py migrate
 docker compose exec web python manage.py createsuperuser
 ```
 
-The application is then available at **http://localhost:8080/**.
+The application proxy listens on `127.0.0.1:8080`. Production settings expect
+an HTTPS reverse proxy in front of it; see the Linux deployment guide.
 
 ### Stack
 
@@ -183,7 +186,7 @@ provider — AWS, Backblaze B2, Cloudflare R2, Hetzner Object Storage etc.
 ---
 
 ## Notes
-- For local development, set `DEBUG=True` in your shell or `.env` before running `runserver`.
+- For local development, set `DEBUG=True` in your shell before running management commands; Django settings do not load `.env` automatically outside Compose.
 - For production, set `SECRET_KEY`, `ALLOWED_HOSTS`, and all `POSTGRES_*` variables via the `.env` file (see Docker section above).
 - Templates for the project homepage are in `tournament_planner/templates/`.
 - App-specific templates are in `<app>/templates/<app>/`.

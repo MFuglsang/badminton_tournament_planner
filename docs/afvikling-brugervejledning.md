@@ -11,14 +11,15 @@ The page is divided into two columns:
 - **Left column** — all divisions and their matches
 - **Right column (sidebar)** — matches currently in progress, the next matches to start, and shortcuts
 
-At the top of the page there is a **progress bar** showing how many matches have been completed out of the total number of matches.
+At the top, court indicators show occupied courts and a **progress bar** shows
+completed matches. Multi-day tournaments also have day navigation links.
 
 ---
 
 ## Progress Bar
 
 ```
-24 / 60 matches completed      3 in progress
+24 / 60 matches completed
 ████████░░░░░░░░░░░░░░░
 ```
 
@@ -53,7 +54,7 @@ Each division can be expanded or collapsed by clicking its header. The header sh
 
 ### Tabs inside a division
 
-When a division is expanded, you can switch between three tabs:
+When a division is expanded, the available tabs depend on its format:
 
 #### Matches
 Shows all waiting and in-progress matches in the division.
@@ -63,22 +64,20 @@ For each match the page shows:
 - **Players/teams** with optional seeding and status icons
 - **Buttons** to start the match or record the result
 
-Status icons next to player names:
-- 🏸 — the player is currently playing another match
-- ⚠ **Busy** — shown instead of the Start button if a player is busy or resting
+Player dots indicate arrival and playing/resting status. If arrival registration
+is enabled, click a player's name to mark arrival or undo it. A busy indicator or
+rest timer appears when a player is playing or resting.
 
 Completed matches are collapsed under **"Completed matches (X)"** and can be expanded when needed. Results can be corrected there.
 
 #### Standings
-Shows the current standings in the division (group stage / playoff).
+Shows the current standings for group, playoff or placement divisions.
 
-Columns: Played (P), Won (W), Lost (L), Points (Pts), Sets, and Score.
+Columns include Played (P), Won (W), Lost (L) and Points (Pts). Set-based
+scoring also shows Sets and Score; timed scoring shows draws, points won and
+lost, and the difference.
 
 A green arrow ↑ shows which teams advance to the playoff stage.
-
-Status dots:
-- 🟢 — player is currently in a match
-- 🟡 — player is resting
 
 #### Bracket / Playoff
 Shows the bracket view for divisions with elimination matches.
@@ -91,9 +90,13 @@ Shows the bracket view for divisions with elimination matches.
 Shown only when there are active matches. For each running match you can directly:
 - Click **Result** to record the outcome
 - Click **WO** to record a walkover
+- Click **Postpone** to return the match to pending
 
 ### 🏸 Next Matches
-Shows up to the next 5 waiting matches (sorted by time) where none of the players are busy. Click **▶ Start** to start a match directly from here.
+Shows up to five pending matches with known participants, scheduled matches first
+followed by ready bracket matches without a time. Matches involving players
+currently playing are excluded, but a resting player may still appear. Click
+**▶ Start** and choose a free court; the start checks must pass.
 
 ---
 
@@ -103,18 +106,19 @@ Shows up to the next 5 waiting matches (sorted by time) where none of the player
 2. **Check sidebar → Next matches** to see who should go on court
 3. Click **▶ Start** for the relevant match
 4. When the match ends, go to **⚡ In progress** and click **Result**
-5. Record the result — the page refreshes automatically every 60 seconds
+5. Record the result. If enabled for the tournament, players can instead scan the QR code on the score sheet and submit it; only the organiser can correct a submitted result.
 
 ---
 
 ## Big Screen
 
-Click **📺 Big screen** at the top of the page to open a big-screen view in a new window. It shows the next 5 matches and is optimized for display on an external screen in the hall. The big-screen view refreshes automatically.
+Open **Big screen** for a hall display of upcoming matches, matches in progress
+and recent results. The big-screen view refreshes automatically.
 
 ---
 
 ## Tips
 
-- The tournament-day page refreshes automatically. Reload the page manually if you want the newest data immediately (F5 / Cmd+R).
+- Reload the tournament-day page to pick up changes made elsewhere (F5 / Cmd+R).
 - Use the **search field** to quickly find a specific match number or player name when someone asks when they are playing.
 - The page does not remember which divisions were expanded after a reload, so expand the active divisions again at the start of the day.
