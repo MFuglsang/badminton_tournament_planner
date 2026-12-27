@@ -65,7 +65,7 @@ def _annotate_tournament_arrival(matches, tournament):
         for team in (match.team1, match.team2):
             if team:
                 for player in team.players:
-                    player.has_arrived = player.pk in arrived_player_ids
+                    player.has_arrived = not tournament.require_player_arrival or player.pk in arrived_player_ids
 
 
 @login_required
@@ -73,6 +73,10 @@ def player_toggle_arrived(request, tournament_pk, player_pk):
     tournament = get_object_or_404(Tournament, pk=tournament_pk, owner=request.user)
     player = get_object_or_404(Player, pk=player_pk, owner=request.user)
     is_ajax = request.headers.get('x-requested-with') == 'XMLHttpRequest'
+    if not tournament.require_player_arrival:
+        if is_ajax:
+            return JsonResponse({'ok': True, 'has_arrived': True})
+        return redirect('tournament_run', tournament.pk)
     if request.method == 'POST':
         status, _ = TournamentPlayerStatus.objects.get_or_create(
             tournament=tournament, player=player,
@@ -222,6 +226,7 @@ def tournament_export(request, pk):
             "player_break_time": tournament.player_break_time,
             "schedule_locked": tournament.schedule_locked,
             "allow_self_report": tournament.allow_self_report,
+            "require_player_arrival": tournament.require_player_arrival,
             "days": [
                 {
                     "day_number": d.day_number,
@@ -382,6 +387,7 @@ def _do_tournament_import(request, data):
         player_break_time=td['player_break_time'],
         schedule_locked=td.get('schedule_locked', False),
         allow_self_report=td.get('allow_self_report', False),
+        require_player_arrival=td.get('require_player_arrival', True),
     )
 
     # Opret TournamentDay fra eksporteret days-liste eller legacy court_count/start_time

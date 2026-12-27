@@ -3189,6 +3189,22 @@ msgstr "Indtast point for hvert sæt. Lad sæt 3 stå tomt, hvis det ikke blev s
 msgid "Set"
 msgstr "Sæt"
 
+#: tournaments/models.py
+msgid "Require player arrival registration"
+msgstr "Kræv registrering af spillerankomst"
+
+#: tournaments/models.py
+msgid "When disabled, players are ready to play without being marked as arrived."
+msgstr "Når dette er slået fra, er spillerne klar til at spille uden at blive markeret som ankommet."
+
+#: tournaments/templates/tournaments/tournament_form.html
+msgid "Player arrival"
+msgstr "Spillerankomst"
+
+#: tournaments/templates/tournaments/partials/_team_arrival_names.html
+msgid "Ready to play"
+msgstr "Klar til at spille"
+
 #~ msgid "Want to add multiple players at once?"
 #~ msgstr "Vil du tilføje flere spillere på én gang?"
 

@@ -204,6 +204,19 @@
         </div>
     </div>
 
+    <div class="card">
+        <h2 style="margin-top:0; font-size:1.05rem; color:#16692c;">{% trans "Player arrival" %}</h2>
+        <div class="form-group">
+            <label for="{{ form.require_player_arrival.id_for_label }}" style="display:flex; gap:0.5rem; align-items:center; font-weight:600;">
+                {{ form.require_player_arrival }} {{ form.require_player_arrival.label }}
+            </label>
+            <p style="font-size:0.85rem; color:#64748b; margin:0.35rem 0 0;">
+                {{ form.require_player_arrival.help_text }}
+            </p>
+            {% if form.require_player_arrival.errors %}<ul class="errorlist">{% for e in form.require_player_arrival.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+        </div>
+    </div>
+
     <div class="btn-group">
         <button type="submit" class="btn btn-primary">
             {% if tournament %}{% trans "Save changes" %}{% else %}{% trans "Create tournament" %}{% endif %}

@@ -2904,6 +2904,136 @@ class TournamentPlayerArrivalTest(TestCase):
             tournament=later_tournament, player=self.player,
         ).exists())
 
+    def test_disabled_arrival_toggle_does_not_change_status(self):
+        self.tournament.require_player_arrival = False
+        self.tournament.save()
+        response = self.client.post(
+            reverse('player_toggle_arrived', args=[self.tournament.pk, self.player.pk]),
+            HTTP_X_REQUESTED_WITH='XMLHttpRequest',
+        )
+        self.assertEqual(response.json(), {'ok': True, 'has_arrived': True})
+        self.assertFalse(TournamentPlayerStatus.objects.filter(tournament=self.tournament).exists())
+
+
+class OptionalPlayerArrivalTest(TestCase):
+    def setUp(self):
+        self.user = make_user(username='optionalarrival')
+        self.client.force_login(self.user)
+        self.tournament = make_tournament(owner=self.user)
+        self.tournament.require_player_arrival = False
+        self.tournament.save()
+        self.division = make_division(tournament=self.tournament)
+        self.t1 = make_team(r1=1, r2=2)
+        self.t2 = make_team(r1=3, r2=4)
+        self.division.teams.add(self.t1, self.t2)
+        self.match = Match.objects.create(
+            division=self.division, team1=self.t1, team2=self.t2, match_number=1,
+        )
+
+    def test_arrival_registration_defaults_to_enabled(self):
+        self.assertTrue(make_tournament().require_player_arrival)
+        response = self.client.get(reverse('tournament_create'))
+        self.assertTrue(response.context['form']['require_player_arrival'].value())
+        self.assertContains(response, 'name="require_player_arrival"')
+
+    def test_creation_and_editing_persist_arrival_option(self):
+        data = {
+            'name': 'Optional arrival', 'date': '2026-06-01',
+            'division_model': 'mixed', 'scoring_model': 'best_of_3_21',
+            'single_match_duration': 30, 'double_match_duration': 40, 'player_break_time': 15,
+            'days-TOTAL_FORMS': '1', 'days-INITIAL_FORMS': '0',
+            'days-0-day_number': '1', 'days-0-date': '2026-06-01',
+            'days-0-start_time': '09:00', 'days-0-court_count': '4',
+            'days-0-buffer_minutes': '30',
+        }
+        response = self.client.post(reverse('tournament_create'), data)
+        tournament = Tournament.objects.get(name=data['name'])
+        self.assertRedirects(response, reverse('tournament_detail', args=[tournament.pk]))
+        self.assertFalse(tournament.require_player_arrival)
+        day = tournament.days.get()
+        data.update({
+            'days-INITIAL_FORMS': '1', 'days-0-id': str(day.pk),
+            'require_player_arrival': 'on',
+        })
+        response = self.client.post(reverse('tournament_edit', args=[tournament.pk]), data)
+        self.assertRedirects(response, reverse('tournament_detail', args=[tournament.pk]))
+        tournament.refresh_from_db()
+        self.assertTrue(tournament.require_player_arrival)
+        del data['require_player_arrival']
+        self.client.post(reverse('tournament_edit', args=[tournament.pk]), data)
+        tournament.refresh_from_db()
+        self.assertFalse(tournament.require_player_arrival)
+
+    def test_match_starts_without_any_arrival_records(self):
+        response = self.client.post(reverse('match_start', args=[self.match.pk]), {'court': '1'})
+        self.assertRedirects(response, reverse('tournament_detail', args=[self.tournament.pk]))
+        self.match.refresh_from_db()
+        self.assertEqual(self.match.status, 'in_progress')
+        self.assertFalse(TournamentPlayerStatus.objects.filter(tournament=self.tournament).exists())
+
+    def test_explicit_not_arrived_status_is_ignored_when_disabled(self):
+        from .player_status import check_match_startable
+        TournamentPlayerStatus.objects.create(
+            tournament=self.tournament, player=self.t1.player1, has_arrived=False,
+        )
+        self.assertEqual(check_match_startable(self.match), [])
+
+    def test_reenabling_arrival_requires_check_in(self):
+        from .player_status import check_match_startable
+        self.tournament.require_player_arrival = True
+        self.tournament.save()
+        self.assertTrue(any('ikke ankommet' in e for e in check_match_startable(self.match)))
+
+    def test_disabled_arrival_still_blocks_resting_players(self):
+        from django.utils import timezone
+        from .player_status import check_match_startable
+        self.t1.player1.rest_until = timezone.now() + datetime.timedelta(minutes=20)
+        self.t1.player1.save()
+        self.assertTrue(any('hviler' in e for e in check_match_startable(self.match)))
+        self.client.post(reverse('match_start', args=[self.match.pk]), {'court': '1'})
+        self.match.refresh_from_db()
+        self.assertEqual(self.match.status, 'pending')
+
+    def test_disabled_arrival_still_blocks_playing_players(self):
+        from .player_status import check_match_startable
+        Match.objects.create(
+            division=self.division, team1=self.t1, team2=self.t2, status='in_progress',
+        )
+        self.assertTrue(any('spiller allerede' in e for e in check_match_startable(self.match)))
+        self.client.post(reverse('match_start', args=[self.match.pk]), {'court': '2'})
+        self.match.refresh_from_db()
+        self.assertEqual(self.match.status, 'pending')
+
+    def test_run_page_shows_ready_players_without_arrival_buttons(self):
+        response = self.client.get(reverse('tournament_run', args=[self.tournament.pk]))
+        self.assertContains(response, 'arrival-bullet arrived')
+        self.assertContains(response, 'Ready to play')
+        self.assertNotContains(response, 'data-toggle-url=')
+
+    def test_enabled_run_page_keeps_arrival_buttons(self):
+        self.tournament.require_player_arrival = True
+        self.tournament.save()
+        response = self.client.get(reverse('tournament_run', args=[self.tournament.pk]))
+        self.assertContains(response, 'data-toggle-url=')
+        self.assertNotContains(response, 'arrival-bullet arrived')
+
+    def test_backup_preserves_option_and_legacy_backup_defaults_to_enabled(self):
+        from django.core.files.uploadedfile import SimpleUploadedFile
+        response = self.client.get(reverse('tournament_export', args=[self.tournament.pk]))
+        data = json.loads(response.content)
+        self.assertFalse(data['tournament']['require_player_arrival'])
+        for legacy in (False, True):
+            with self.subTest(legacy=legacy):
+                if legacy:
+                    del data['tournament']['require_player_arrival']
+                upload = SimpleUploadedFile(
+                    'backup.json', json.dumps(data).encode(), content_type='application/json',
+                )
+                response = self.client.post(reverse('tournament_import'), {'backup_file': upload})
+                restored = Tournament.objects.latest('pk')
+                self.assertRedirects(response, reverse('tournament_detail', args=[restored.pk]))
+                self.assertEqual(restored.require_player_arrival, legacy)
+
 
 # ---------------------------------------------------------------------------
 # Walkover score respects scoring model
