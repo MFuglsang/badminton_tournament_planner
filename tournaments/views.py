@@ -1577,6 +1577,10 @@ def division_medals_reset(request, pk):
 def tournament_bigscreen(request, pk):
     """Storskærmsvisning – skifter mellem næste kampe, seneste resultater og kampe der spilles nu."""
     tournament = get_object_or_404(Tournament, pk=pk, owner=request.user)
+    return render(request, 'tournaments/bigscreen.html', _screen_context(tournament))
+
+
+def _screen_context(tournament):
     matches = list(
         Match.objects
         .filter(division__tournament=tournament, scheduled_time__isnull=False, status='pending')
@@ -1617,12 +1621,12 @@ def tournament_bigscreen(request, pk):
 
     playing_pks, resting = get_busy_info()
     apply_status_to_matches(matches, playing_pks, resting)
-    return render(request, 'tournaments/bigscreen.html', {
+    return {
         'tournament': tournament,
         'matches': matches,
         'recent_results': recent_results,
         'live_pages': live_pages,
-    })
+    }
 
 
 @login_required

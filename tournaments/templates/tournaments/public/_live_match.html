@@ -1,0 +1,21 @@
+{% load i18n tournament_extras %}
+<article class="live-card" data-mode="{{ mode }}">
+    <div class="live-meta">
+        {% if mode == 'upcoming' %}<span>{{ match.scheduled_time|time:"H:i" }}</span>{% endif %}
+        {% if mode == 'results' %}<span>{% if match.completed_at %}{{ match.completed_at|time:"H:i" }}{% else %}{{ match.scheduled_time|time:"H:i" }}{% endif %}</span>{% endif %}
+        {% if match.match_number %}<span>#{{ match.match_number }}</span>{% endif %}
+        {% if mode != 'upcoming' and match.court %}<span>{% trans "Court" %} {{ match.court }}</span>{% endif %}
+    </div>
+    <div class="live-teams">
+        <div{% if match.winner_id and match.winner_id == match.team1_id %} class="live-winner"{% endif %}>
+            {% if match.team1 %}{{ match.team1.name }} {{ match.t1_seed|default_if_none:"" }}{% else %}{{ match.bracket_label }}{% endif %}
+            {% if match.t1_status == 'playing' %}<span title="{% trans 'Match in progress' %}">🏸</span>{% elif match.t1_status == 'resting' %}⏱ <span class="rest-timer" data-until="{{ match.t1_rest_until|unix_ts }}"></span>{% endif %}
+        </div>
+        <div{% if match.winner_id and match.winner_id == match.team2_id %} class="live-winner"{% endif %}>
+            {% if match.team2 %}{{ match.team2.name }} {{ match.t2_seed|default_if_none:"" }}{% else %}{% trans "Pending" %}{% endif %}
+            {% if match.t2_status == 'playing' %}<span title="{% trans 'Match in progress' %}">🏸</span>{% elif match.t2_status == 'resting' %}⏱ <span class="rest-timer" data-until="{{ match.t2_rest_until|unix_ts }}"></span>{% endif %}
+        </div>
+    </div>
+    {% if mode == 'results' %}<div class="live-score">{% if match.walkover %}{% trans "Walk-over" %}{% elif match.score %}{{ match.score }}{% endif %}</div>{% endif %}
+    <div class="live-details">{{ match.division.name }} · {{ match.division.get_discipline_display }}{% if mode == 'live' and match.started_at %} · {% trans "Started" %} {{ match.started_at|time:"H:i" }}{% endif %}</div>
+</article>

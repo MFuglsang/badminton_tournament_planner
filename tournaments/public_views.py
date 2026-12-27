@@ -20,7 +20,7 @@ from .standings import compute_standings, compute_group_standings
 from .scheduler import get_bracket_data
 from .views import (
     _build_seed_lookup, _apply_seed_labels, _seeds_dict_for_division,
-    finalize_match_result,
+    _screen_context, finalize_match_result,
 )
 from .player_status import get_busy_info, apply_status_to_matches
 from .player_status import team_status as _team_status
@@ -173,6 +173,12 @@ def public_schedule(request, pk):
         'matches': matches,
         'now': now,
     })
+
+
+def public_live(request, pk):
+    tournament = get_object_or_404(Tournament, pk=pk)
+    _activate_club_language(request, tournament)
+    return render(request, 'tournaments/public/live.html', _screen_context(tournament))
 
 
 def _self_report_state(match):
