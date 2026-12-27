@@ -150,7 +150,7 @@ def check_match_startable(match):
             elif player.pk in resting and resting[player.pk] > now:
                 remaining = int((resting[player.pk] - now).total_seconds() // 60) + 1
                 errors.append(f'{player.name} hviler endnu (ca. {remaining} min)')
-            elif not TournamentPlayerStatus.objects.filter(
+            elif match.division.tournament.require_player_arrival and not TournamentPlayerStatus.objects.filter(
                 tournament_id=match.division.tournament_id,
                 player_id=player.pk,
                 has_arrived=True,

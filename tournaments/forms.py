@@ -70,7 +70,7 @@ class TournamentForm(forms.ModelForm):
             'name', 'date', 'division_model',
             'scoring_model',
             'single_match_duration', 'double_match_duration', 'player_break_time',
-            'allow_self_report',
+            'allow_self_report', 'require_player_arrival',
             'logo',
         ]
         widgets = {

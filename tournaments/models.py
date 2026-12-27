@@ -110,6 +110,11 @@ class Tournament(models.Model):
         verbose_name=_("Allow self-reporting of results"),
         help_text=_("Players can report a match result by scanning the QR code on the score sheet."),
     )
+    require_player_arrival = models.BooleanField(
+        default=True,
+        verbose_name=_("Require player arrival registration"),
+        help_text=_("When disabled, players are ready to play without being marked as arrived."),
+    )
     logo = models.ImageField(
         upload_to='tournament_logos/',
         null=True, blank=True,
