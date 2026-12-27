@@ -8,6 +8,7 @@
     <h1>{{ tournament.name }}</h1>
     <div style="display:flex; gap:0.5rem; flex-wrap:wrap; align-items:center;">
         <a href="{% url 'public_schedule' tournament.pk %}" class="btn btn-primary">📅 {% trans "Time schedule" %}</a>
+        <a href="{% url 'public_live' tournament.pk %}" class="btn btn-secondary">🏸 {% trans "Live overview" %}</a>
     </div>
 </div>
 <p style="color:#64748b; font-size:0.85rem; margin: -0.75rem 0 1.5rem; display:flex; flex-wrap:wrap; gap:0.4rem 1.25rem;">

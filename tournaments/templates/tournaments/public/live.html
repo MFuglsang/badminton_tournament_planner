@@ -1,0 +1,48 @@
+{% extends 'base_viewer.html' %}
+{% load i18n %}
+{% block title %}{% trans "Live overview" %} – {{ tournament.name }}{% endblock %}
+{% block extra_head %}
+{{ block.super }}
+<style>
+    .live-section { margin: 1.5rem 0; }
+    .live-section h2 { margin-bottom: 0.75rem; }
+    .live-card { background: #fff; border: 1px solid #dce5df; border-radius: 12px; padding: 0.9rem 1rem; margin-bottom: 0.65rem; overflow-wrap: anywhere; }
+    .live-meta { display: flex; flex-wrap: wrap; gap: 0.3rem 0.8rem; color: #16692c; font-weight: 700; font-size: 0.9rem; }
+    .live-teams { margin: 0.55rem 0; font-weight: 700; }
+    .live-teams div + div { margin-top: 0.25rem; }
+    .live-details { color: #475569; font-size: 0.85rem; }
+    .live-score { font-weight: 700; color: #16692c; }
+    .live-winner { color: #16692c; }
+    .live-empty { color: #64748b; }
+</style>
+{% endblock %}
+{% block content %}
+<h1>{{ tournament.name }}</h1>
+<section class="live-section">
+    <h2>{% trans "Upcoming matches" %}</h2>
+    {% for match in matches %}
+        {% include 'tournaments/public/_live_match.html' with mode='upcoming' %}
+    {% empty %}
+        <p class="live-empty" data-empty="upcoming">{% trans "No upcoming matches" %}</p>
+    {% endfor %}
+</section>
+<section class="live-section">
+    <h2>{% trans "Now playing" %}</h2>
+    {% for page in live_pages %}
+        {% for match in page %}
+            {% include 'tournaments/public/_live_match.html' with mode='live' %}
+        {% endfor %}
+    {% empty %}
+        <p class="live-empty" data-empty="live">{% trans "No matches in progress" %}</p>
+    {% endfor %}
+</section>
+<section class="live-section">
+    <h2>{% trans "Latest results" %}</h2>
+    {% for match in recent_results %}
+        {% include 'tournaments/public/_live_match.html' with mode='results' %}
+    {% empty %}
+        <p class="live-empty" data-empty="results">{% trans "No results yet" %}</p>
+    {% endfor %}
+</section>
+<script>setTimeout(function() { location.reload(); }, 60000);</script>
+{% endblock %}

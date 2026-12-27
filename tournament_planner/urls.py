@@ -23,7 +23,7 @@ from django.contrib.auth import views as auth_views
 from django.contrib.auth.decorators import login_required
 from django.template.response import TemplateResponse
 from tournaments.models import Tournament
-from tournaments.public_views import public_landing, public_tournament, public_schedule, public_match_report
+from tournaments.public_views import public_landing, public_tournament, public_schedule, public_live, public_match_report
 import datetime
 import os
 
@@ -66,5 +66,6 @@ urlpatterns = [
     path('public/', public_landing, name='public_landing'),
     path('public/tournament/<int:pk>/', public_tournament, name='public_tournament'),
     path('public/tournament/<int:pk>/spilleplan/', public_schedule, name='public_schedule'),
+    path('public/tournament/<int:pk>/live/', public_live, name='public_live'),
     path('r/<uuid:match_uuid>/', public_match_report, name='match_self_report'),
 ] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

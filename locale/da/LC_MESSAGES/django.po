@@ -1465,6 +1465,12 @@ msgstr "Seneste resultater"
 msgid "Now playing"
 msgstr "Spilles nu"
 
+msgid "Live overview"
+msgstr "Liveoversigt"
+
+msgid "No matches in progress"
+msgstr "Ingen igangværende kampe"
+
 #: tournaments/templates/tournaments/bigscreen.html
 msgid "Started"
 msgstr "Startet"

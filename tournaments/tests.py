@@ -2585,6 +2585,80 @@ class PublicViewTest(TestCase):
         response = self.client.get(reverse('public_tournament', args=[self.tournament.pk]))
         self.assertEqual(response.status_code, 200)
 
+    def test_public_tournament_links_to_live_overview(self):
+        response = self.client.get(reverse('public_tournament', args=[self.tournament.pk]))
+        self.assertContains(response, reverse('public_live', args=[self.tournament.pk]))
+
+    def test_public_live_shows_screen_data_without_login(self):
+        from django.utils import timezone
+        now = timezone.now()
+        team1, team2 = self.division.teams.all()
+        pending = Match.objects.create(
+            division=self.division, team1=team1, team2=team2, status='pending',
+            scheduled_time=now, match_number=101,
+        )
+        for court in ('10', '2', '1', '6', '4', '3'):
+            Match.objects.create(
+                division=self.division, team1=team1, team2=team2,
+                status='in_progress', court=court,
+            )
+        result = Match.objects.create(
+            division=self.division, team1=team1, team2=team2, winner=team1,
+            status='completed', score='21-10, 21-10', completed_at=now, match_number=102,
+        )
+        other = make_division(tournament=make_tournament(owner=self.user))
+        Match.objects.create(
+            division=other, team1=team1, team2=team2, status='pending',
+            scheduled_time=now, match_number=999,
+        )
+
+        response = self.client.get(reverse('public_live', args=[self.tournament.pk]))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual([m.pk for m in response.context['matches']], [pending.pk])
+        self.assertEqual([m.pk for m in response.context['recent_results']], [result.pk])
+        self.assertEqual(
+            [m.court for page in response.context['live_pages'] for m in page],
+            ['1', '2', '3', '4', '6', '10'],
+        )
+        self.assertContains(response, '#101')
+        self.assertContains(response, '#102')
+        self.assertContains(response, '21-10, 21-10')
+        self.assertNotContains(response, '#999')
+        self.assertContains(response, 'data-mode="live"', count=6)
+
+    def test_public_live_empty_and_missing_tournament(self):
+        response = self.client.get(reverse('public_live', args=[self.tournament.pk]))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'data-empty="upcoming"')
+        self.assertContains(response, 'data-empty="live"')
+        self.assertContains(response, 'data-empty="results"')
+        self.assertEqual(self.client.get(reverse('public_live', args=[9999])).status_code, 404)
+
+    def test_public_live_uses_selected_language_and_updates(self):
+        from django.utils import timezone
+        url = reverse('public_live', args=[self.tournament.pk])
+        self.client.cookies['django_language'] = 'da'
+        response = self.client.get(url)
+        self.assertContains(response, 'Ingen igangværende kampe')
+        team1, team2 = self.division.teams.all()
+        Match.objects.create(
+            division=self.division, team1=team1, team2=team2,
+            status='in_progress', court='7', started_at=timezone.now(),
+        )
+        response = self.client.get(url)
+        self.assertContains(response, 'Bane 7')
+        self.assertNotContains(response, 'Ingen igangværende kampe')
+        self.client.cookies['django_language'] = 'en'
+        response = self.client.get(url)
+        self.assertContains(response, 'Court 7')
+
+    def test_bigscreen_remains_private(self):
+        url = reverse('tournament_bigscreen', args=[self.tournament.pk])
+        self.assertEqual(self.client.get(url).status_code, 302)
+        self.client.force_login(make_user(username='otherclub'))
+        self.assertEqual(self.client.get(url).status_code, 404)
+
     def test_public_tournament_contains_division(self):
         response = self.client.get(reverse('public_tournament', args=[self.tournament.pk]))
         self.assertContains(response, self.division.name)
