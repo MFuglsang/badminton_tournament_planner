@@ -12,11 +12,9 @@ This guide gives a practical walkthrough in the same order a tournament planner 
 **What it does:** Creates the participant base the tournament is built from.  
 **Why it matters:** Correct player and team data ensures registration, match generation, and results are reliable later.
 
-1. Go to **Players** (`/players/`) and create all players.
+1. Go to **Players** (`/players/`) and create players, or download the Excel template and upload an `.xlsx` file. The columns are `name`, `age`, `gender` and `division`.
 2. Go to **Teams** (`/players/teams/`) and create the doubles/mixed teams you need.
 3. Check that names and categories/divisions are correct before tournament setup.
-
-![Screenshot placeholder: Players list and add player form](screenshots/01-players-and-teams.png)
 
 ---
 
@@ -27,10 +25,9 @@ This guide gives a practical walkthrough in the same order a tournament planner 
 
 1. Open **Tournaments** (`/tournaments/`).
 2. Click **Create tournament**.
-3. Enter tournament data (name, date, start time, number of courts, scoring model, logo if needed).
-4. Save the tournament.
-
-![Screenshot placeholder: Create tournament form](screenshots/02-create-tournament.png)
+3. Enter tournament data (name, date, scoring model, match durations, player break time and optional logo).
+4. Configure one or more tournament days with dates, start and optional end times, courts and buffer. Decide whether player arrivals and self-reporting are enabled.
+5. Save the tournament.
 
 ---
 
@@ -42,12 +39,11 @@ This guide gives a practical walkthrough in the same order a tournament planner 
 1. Open the tournament detail page.
 2. In **Create new division**, enter:
    - division name
-   - discipline (single/double/mixed)
-   - tournament type (round-robin/bracket/playoff)
+   - discipline (singles/doubles/mixed/free doubles)
+   - tournament type (round-robin, group + playoff, placement groups or single elimination)
+   - group count and advancing participants where applicable, plus scheduling priority and optional phase days
 3. Save each division.
 4. Register players/teams inside each division.
-
-![Screenshot placeholder: Tournament page with create division and participant registration](screenshots/03-add-divisions.png)
 
 ---
 
@@ -61,8 +57,6 @@ This guide gives a practical walkthrough in the same order a tournament planner 
 3. Verify that matches are created correctly (participants, order, labels).
 4. Repeat for all divisions.
 
-![Screenshot placeholder: Division with generated match programme](screenshots/04-generate-match-programme.png)
-
 ---
 
 ## 5. Creating play schedule for the tournament
@@ -72,11 +66,12 @@ This guide gives a practical walkthrough in the same order a tournament planner 
 
 1. Open **Time schedule** from the tournament page.
 2. Click **Generate time schedule**.
-3. Review assigned courts and times.
+3. Review assigned courts and times and any feasibility warnings. A forced run after warnings may leave matches unscheduled.
 4. Optionally adjust in **Manual editor**.
 5. When ready, click **Lock schedule**.
 
-![Screenshot placeholder: Time schedule page with generated schedule](screenshots/05-create-play-schedule.png)
+Resetting the match programme deletes all matches and their results and unlocks
+the schedule. Export a tournament backup first if you need to retain them.
 
 ---
 
@@ -86,12 +81,14 @@ This guide gives a practical walkthrough in the same order a tournament planner 
 **Why it matters:** Keeps the event flow updated in real time and ensures standings/brackets stay correct.
 
 1. Open **Tournament run**.
-2. Start matches with **Start**.
+2. If arrival registration is enabled, click player names to mark arrivals. Start matches with **Start**, choosing a free court; participants must be known and start checks must pass.
 3. Enter results with **Result** (or **WO** for walkover).
 4. Follow progress per division until all matches are complete.
 5. Use **Big screen** for hall display if needed.
 
-![Screenshot placeholder: Tournament run page during live execution](screenshots/06-running-the-tournament.png)
+If self-reporting is enabled in tournament settings, score sheets include a QR
+code for players to submit a result. Once submitted, only the organiser can
+correct it. Spectators can also use the public tournament, schedule and live views.
 
 ---
 
